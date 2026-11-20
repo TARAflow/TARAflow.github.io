@@ -61,8 +61,17 @@ description: "TARAflow uses draw.io as its DFD editor. Import or draw your data-
   </ul>
 </section>
 
+<section id="components">
+  <div class="sec-head"><span class="sec-tag">04</span><h2 class="sec-title">Imported Components</h2></div>
+  <ul class="bullet-list">
+    <li><em>Import component TARA…</em> inserts a reused component's TARA as a multiprocess — its DFD on read-only child pages, its boundaries around it, its external entities mapped to elements of the machine</li>
+    <li>Several instances of one component get their own prefix (<code>SD1</code>, <code>SD2</code>); identical units in the same place are one instance with a quantity</li>
+    <li>The details, from what is decided per instance to updates when the component moves on, are in <a href="{{ '/app/components.html' | relative_url }}">Component TARAs</a></li>
+  </ul>
+</section>
+
 <section id="views">
-  <div class="sec-head"><span class="sec-tag">04</span><h2 class="sec-title">Three Views of One Model</h2></div>
+  <div class="sec-head"><span class="sec-tag">05</span><h2 class="sec-title">Three Views of One Model</h2></div>
   <div class="card-grid-2">
     <div class="card"><div class="tag-label">Diagram</div><h3>Draw</h3><p>The draw.io diagram with the side panel for the selected element and the asset panel.</p></div>
     <div class="card"><div class="tag-label">Description</div><h3>Describe</h3><p>One accordion per element with the same forms — for working through a model element by element. Create an asset by name and category right there and link it to elements later.</p></div>
@@ -72,7 +81,7 @@ description: "TARAflow uses draw.io as its DFD editor. Import or draw your data-
 </section>
 
 <section id="asset-graph">
-  <div class="sec-head"><span class="sec-tag">05</span><h2 class="sec-title">Asset Graph</h2></div>
+  <div class="sec-head"><span class="sec-tag">06</span><h2 class="sec-title">Asset Graph</h2></div>
   <ul class="bullet-list">
     <li>Layer view: one lane per vertical layer (data → function → system → infrastructure), process, service, physical, human and environment in a side column; presets such as Architecture, Flow or Protection targets</li>
     <li>Links to hidden layers appear as counters on the node — a click shows the layer</li>
@@ -90,7 +99,7 @@ description: "TARAflow uses draw.io as its DFD editor. Import or draw your data-
 </section>
 
 <section id="asset-graph-edit">
-  <div class="sec-head"><span class="sec-tag">06</span><h2 class="sec-title">Modeling in the Asset Graph</h2></div>
+  <div class="sec-head"><span class="sec-tag">07</span><h2 class="sec-title">Modeling in the Asset Graph</h2></div>
   <ul class="bullet-list">
     <li>Edit mode is visibly marked; view mode is the default</li>
     <li>Connect two assets by dragging from a node's handle — while dragging, every asset is marked as valid, valid only the other way round, or not allowed; the chooser offers only the allowed types, core types first</li>
@@ -102,7 +111,7 @@ description: "TARAflow uses draw.io as its DFD editor. Import or draw your data-
 </section>
 
 <section id="completeness">
-  <div class="sec-head"><span class="sec-tag">07</span><h2 class="sec-title">DFD Completeness Rules</h2></div>
+  <div class="sec-head"><span class="sec-tag">08</span><h2 class="sec-title">DFD Completeness Rules</h2></div>
   <ul class="bullet-list">
     <li>All system components, data flows, and trust boundaries must be present</li>
     <li>All elements must be named and numbered (P-xx, MP-xx, DS-xx, DF-xx, EE-xx, SE-xx, AC-xx; on child pages hierarchically, e.g. P-2.1)</li>
@@ -114,5 +123,5 @@ description: "TARAflow uses draw.io as its DFD editor. Import or draw your data-
 
 <div class="foot-nav">
   <a href="{{ '/app/hazard.html' | relative_url }}">← Hazard Identification</a>
-  <a href="{{ '/app/assets.html' | relative_url }}">Next: Assets →</a>
+  <a href="{{ '/app/components.html' | relative_url }}">Next: Component TARAs →</a>
 </div>

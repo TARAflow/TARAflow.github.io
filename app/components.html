@@ -1,0 +1,99 @@
+---
+layout: default
+section: app
+title: "TARAflow — App — Component TARAs"
+description: "Analyse a reused component once and import its TARA into every machine that contains it — pinned to a commit, rated in the machine's context, kept honest when the component moves on."
+---
+
+<div class="page-head">
+  <div class="eyebrow">App / 03b · new in 0.19</div>
+  <h1>Component TARAs</h1>
+  <p>Analyse a reused component once — a sensor, a controller, a supplier's module — and import its TARA into every machine that contains it. The import is pinned to a commit of the component's repository; the machine decides only what depends on the machine.</p>
+</div>
+
+<section id="idea">
+  <div class="sec-head"><span class="sec-tag">01</span><h2 class="sec-title">What Travels, What Stays</h2></div>
+  <div class="card-grid-2">
+    <div class="card"><div class="tag-label">Comes with the component</div><h3>What the component knows</h3><p>Its DFD, threats, attack trees with their intrinsic factors (time, expertise, knowledge, equipment), measures, assets and asset relations, assumptions of use, supporting claims and its overview — description, responsible, tags, item definition texts, source references.</p></div>
+    <div class="card"><div class="tag-label">Decided by the machine</div><h3>What depends on the machine</h3><p>Never imported: impact, context factors, risk levels and hazards. The machine rates the impact of the component's assets, the context factors and the window of opportunity of every attack path — in its own installation context.</p></div>
+  </div>
+  <div class="notice-box">
+    <p><strong>One analysis, many machines.</strong> The component team keeps its TARA in its own repository. Every machine that uses the component imports a pinned state of it — not a copy that drifts away unnoticed.</p>
+  </div>
+</section>
+
+<section id="import">
+  <div class="sec-head"><span class="sec-tag">02</span><h2 class="sec-title">Importing a Component</h2></div>
+  <div class="workflow-steps">
+    <div class="wstep"><div class="wstep-left"><div class="wnum">1</div><div class="wline"></div></div><div class="wstep-right"><h4>Commit the component TARA</h4><p>The component's <code>.tara.json</code> is committed in its repository and lies in a local clone. An uncommitted file can be imported <em>unpinned</em> — the machine keeps a warning until it is pinned.</p></div></div>
+    <div class="wstep"><div class="wstep-left"><div class="wnum">2</div><div class="wline"></div></div><div class="wstep-right"><h4>Import component TARA…</h4><p>In the DFD tab, pick the file and the state — a commit or a tag. TARAflow reads the file at that state and checks it: a TARA written by a newer TARAflow, one that contains the machine itself, or one without a DFD is refused.</p></div></div>
+    <div class="wstep"><div class="wstep-left"><div class="wnum">3</div><div class="wline"></div></div><div class="wstep-right"><h4>Map the external entities</h4><p>Each external entity of the component stands for an element of the machine — the controller it talks to, the operator — or is taken over as a new element.</p></div></div>
+    <div class="wstep"><div class="wstep-left"><div class="wnum">4</div></div><div class="wstep-right"><h4>Place it</h4><p>The component becomes a multiprocess at a free place on the page, its boundaries drawn around it, its DFD on read-only child pages. The boundary flows connect it to the machine and are numbered like the machine's own flows.</p></div></div>
+  </div>
+</section>
+
+<section id="instances">
+  <div class="sec-head"><span class="sec-tag">03</span><h2 class="sec-title">Instances and Quantity</h2></div>
+  <ul class="bullet-list">
+    <li>Each instance gets a prefix before the component's ids — <code>SD1</code>, <code>SD2</code> — so <code>SD1:P-1</code> and <code>SD2:P-1</code> stay apart in threats, risks and the report</li>
+    <li>Identical units in the same place, with the same connections, are one instance with a <em>quantity</em> — one analysis for all of them</li>
+    <li>Another place or other connections: a further instance with its own child page and its own ratings</li>
+    <li><em>Copy ratings from another instance…</em> takes over factors, relevance overrides, window of opportunity, assumption status and impact once; afterwards both instances are independent</li>
+  </ul>
+</section>
+
+<section id="decide">
+  <div class="sec-head"><span class="sec-tag">04</span><h2 class="sec-title">What You Decide per Instance</h2></div>
+  <div class="card-grid-2">
+    <div class="card"><div class="tag-label">Impact</div><h3>The instance's assets</h3><p>The impact of the component's assets in this machine. Security goals you add to them are a deviation the component team should know about.</p></div>
+    <div class="card"><div class="tag-label">Likelihood</div><h3>Context factors and window of opportunity</h3><p>Intrinsic factors come from the component; the context factors and the window of opportunity of each attack path — also per step of an AND combination — are rated here. Overriding a component value needs a reason.</p></div>
+    <div class="card"><div class="tag-label">Relevance</div><h3>Threats on the boundary flows</h3><p>Imported threats are read-only. On a flow across the component's boundary you decide whether the threat is relevant in this machine, with a rationale.</p></div>
+    <div class="card"><div class="tag-label">Assumptions of use</div><h3>A checklist with evidence</h3><p>Each assumption of the component is <em>fulfilled</em>, <em>not fulfilled</em> or <em>not applicable</em> in this instance — with this machine's measures as evidence, or a rationale.</p></div>
+  </div>
+</section>
+
+<section id="measures">
+  <div class="sec-head"><span class="sec-tag">05</span><h2 class="sec-title">Component Measures Count Only While They Hold</h2></div>
+  <ul class="bullet-list">
+    <li>A measure of the component lowers the machine's risk only while the component implemented it and every assumption it relies on is fulfilled in the instance, with implemented evidence</li>
+    <li>Otherwise it is <em>unclear here</em> or <em>not effective here</em> — and the risk is shown with its value before treatment, the reason next to it</li>
+    <li>You can also mark a component measure <em>not effective here</em> yourself</li>
+    <li>The same rule decides whether a component measure counts as evidence in the requirement matrix; the component's supporting claims can be cited there</li>
+  </ul>
+</section>
+
+<section id="drift">
+  <div class="sec-head"><span class="sec-tag">06</span><h2 class="sec-title">When the Component Moves On</h2></div>
+  <ul class="bullet-list">
+    <li><em>Check</em> or <em>Fetch and check</em> compares the imported state with the component's repository: up to date, a newer state, a state on a separate branch (never offered as newer), not pinned yet — or why it could not be checked</li>
+    <li><em>Follow branch …</em> when the checked-out branch of the component has a newer state than the branch the import follows</li>
+    <li><em>Update…</em> shows what changed, which of your decisions are affected, new external entities to map and threats or attack paths to pair with their predecessors — and says so when no decision is affected</li>
+    <li>Decisions that no longer fit are listed for review; nothing is taken over silently</li>
+    <li><em>Discard update</em> goes back to the state before it until you save; a committed update is undone with git</li>
+  </ul>
+</section>
+
+<section id="overview">
+  <div class="sec-head"><span class="sec-tag">07</span><h2 class="sec-title">Components in the Overview</h2></div>
+  <ul class="bullet-list">
+    <li>Overview → <em>Components</em> (while something is imported): per component its overview, where it comes from — repository, file, branch or tag, commit — and whether its methodology matches the machine's</li>
+    <li>Its instances with their assumptions of use, <em>Show in DFD</em> and <em>Open component TARA</em></li>
+    <li>The <strong>deviations</strong>: what this TARA decided differently from the component — goals added, measures not effective, assumptions not fulfilled, relevances overridden, factors rated anew — and the claims it relies on. Copy them as Markdown for the component's team</li>
+  </ul>
+</section>
+
+<section id="report-audit">
+  <div class="sec-head"><span class="sec-tag">08</span><h2 class="sec-title">Report and Audit</h2></div>
+  <div class="card-grid-2">
+    <div class="card"><div class="tag-label">Report</div><h3>Imported components</h3><p>The imported threats per component, the provenance of every imported risk, the imported attack trees with every attack-potential factor per step, and a chapter <em>Imported components</em> — origin, instances, measures not effective or unclear with the reason, assumptions with their evidence, deviations. In every format, including the PDF.</p></div>
+    <div class="card"><div class="tag-label">Audit</div><h3>Snapshot check</h3><p>The Audit Verification Engine checks that every imported component in a committed project file still matches its recorded snapshot (check <code>component-import</code>). The commit diff names instance changes in words.</p></div>
+  </div>
+  <div class="notice-box">
+    <p><strong>Requires:</strong> TARAflow 0.19 or later on both sides — the component TARA must have been saved by 0.19 once. Projects are converted to schema 14 when opened, with a backup next to them.</p>
+  </div>
+</section>
+
+<div class="foot-nav">
+  <a href="{{ '/app/dfd.html' | relative_url }}">← DFD Modeling</a>
+  <a href="{{ '/app/assets.html' | relative_url }}">Next: Assets →</a>
+</div>
