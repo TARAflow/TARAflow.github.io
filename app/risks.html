@@ -57,6 +57,8 @@ description: "Score likelihood per threat, compute Risk = Impact × Likelihood, 
   <ul class="bullet-list">
     <li>Feasibility | Impact | Risk, each with where it comes from — attack-tree path and attack potential, damage scenario</li>
     <li>The residual is rated with the five attack-potential factors, listed least likely first</li>
+    <li>A findings panel lists the risk findings; a click opens the risk dialog on the tab where the finding is fixed</li>
+    <li>A risk is <em>verified</em> only when every active mitigation is verified — one that is only implemented keeps it at <em>implemented</em></li>
   </ul>
 </section>
 
@@ -76,6 +78,15 @@ description: "Score likelihood per threat, compute Risk = Impact × Likelihood, 
     <li>Risks are grouped per decomposed multiprocess, like the threats</li>
     <li>One risk matrix per DFD group instead of a single roll-up</li>
     <li>Filter by page and analysis state</li>
+  </ul>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-tag">07</span><h2 class="sec-title">Risks of Imported Components</h2></div>
+  <ul class="bullet-list">
+    <li>Each imported risk shows where it comes from; intrinsic likelihood factors are taken over from the component, an override needs a reason</li>
+    <li>Context factors and the window of opportunity of the component's attack paths are rated in this machine</li>
+    <li>A component measure lowers the risk only while it is <em>effective here</em> — implemented in the component and every assumption of use it relies on fulfilled with implemented evidence; otherwise it is <em>unclear</em> or <em>not effective</em>, and the risk keeps its value before treatment with the reason shown (<a href="{{ '/app/components.html' | relative_url }}#measures">Component TARAs</a>)</li>
   </ul>
 </section>
 
