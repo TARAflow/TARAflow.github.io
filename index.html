@@ -47,8 +47,20 @@ description: "TARAflow is a model-driven, relationship-based TARA tool for embed
   .aud-links a{font-family:'IBM Plex Mono',monospace; font-size:0.78rem; color:var(--ink); text-decoration:none; border-bottom:1px solid var(--line-2); padding-bottom:2px; width:fit-content;}
   .aud-links a:hover{color:var(--blue); border-color:var(--blue);}
 
+  .new-badge{display:inline-flex; align-items:center; gap:10px; font-size:0.84rem; color:var(--ink); text-decoration:none; border:1px solid var(--line-2); background:var(--panel); border-radius:999px; padding:5px 14px 5px 5px; margin-bottom:22px; transition:border-color .16s;}
+  .new-badge:hover{border-color:var(--teal);}
+  .new-badge .nb-tag{white-space:nowrap; flex:none; font-family:'IBM Plex Mono',monospace; font-size:0.66rem; letter-spacing:0.08em; text-transform:uppercase; color:#fff; background:var(--teal); border-radius:999px; padding:3px 9px;}
+
+  .comp-layout{display:grid; grid-template-columns:1fr 1.1fr; gap:40px; align-items:center; margin-bottom:22px;}
+  .comp-lead p{font-size:0.95rem; color:var(--ink-dim); margin-bottom:14px;}
+  .comp-lead p strong{color:var(--ink);}
+  .comp-diagram{border:1px solid var(--line); background:var(--panel); border-radius:8px; padding:18px;}
+  .comp-diagram svg{width:100%; height:auto; display:block;}
+  .comp-links{display:flex; gap:12px; flex-wrap:wrap; margin-top:18px;}
+
   @media (max-width:860px){
     .hero-layout{grid-template-columns:1fr;}
+    .comp-layout{grid-template-columns:1fr;}
     .pillars, .features{grid-template-columns:1fr 1fr;}
     .audience{grid-template-columns:1fr;}
   }
@@ -57,6 +69,7 @@ description: "TARAflow is a model-driven, relationship-based TARA tool for embed
 <main class="hero">
   <div class="hero-layout">
     <div>
+      <a class="new-badge" href="#components"><span class="nb-tag">New in 0.19</span>Component TARAs: analyse once, use in every machine →</a>
       <div class="eyebrow">Threat Analysis &amp; Risk Assessment</div>
       <h1>A knowledge-graph-driven TARA workflow for connected and embedded systems.</h1>
       <p class="sub">TARAflow builds a knowledge graph from your DFD, its assets and the relationships between them. Hazard items can sit inside the same relationship chains, giving you a traceable cause-and-effect path from a hazard, through threats and risks, to mitigation.</p>
@@ -105,6 +118,56 @@ description: "TARAflow is a model-driven, relationship-based TARA tool for embed
   </div>
 </section>
 
+<section id="components">
+  <div class="sec-head"><span class="sec-tag">New in 0.19</span><h2 class="sec-title">Component TARAs: analyse once, use in every machine</h2></div>
+  <div class="comp-layout">
+    <div class="comp-lead">
+      <p>A sensor, a controller, a supplier's module: the same component sits in many machines — and is analysed again in every one of them. With TARAflow 0.19 the component team keeps <strong>one TARA in its own repository</strong>, and every machine <strong>imports a pinned state of it</strong>.</p>
+      <p>What the component knows comes along — threats, attack trees, measures, assumptions of use. What depends on the machine stays with the machine — impact, context factors, the window of opportunity, the decision whether a component measure holds here.</p>
+      <div class="comp-links">
+        <a class="btn btn-primary" href="{{ '/app/components.html' | relative_url }}">How component import works</a>
+      </div>
+    </div>
+    <div class="comp-diagram">
+      <svg viewBox="0 0 540 316" role="img" aria-labelledby="comp-diagram-title">
+        <title id="comp-diagram-title">One component TARA in its repository, imported at a pinned state into two machine TARAs: machine A with instances SD1 and SD2 (quantity 4), machine B with instance SD1 and a newer component state to check; each machine rates impact and context and keeps the assumptions-of-use checklist</title>
+        <defs>
+          <marker id="cd-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a4d8f"/></marker>
+        </defs>
+        <rect x="6" y="94" width="206" height="128" rx="6" fill="#efeee8" stroke="#2f7d6e" stroke-width="1.5"/>
+        <text x="20" y="122" font-family="Space Grotesk, sans-serif" font-size="17" font-weight="600" fill="#171b1f">Component TARA</text>
+        <text x="20" y="144" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="#565a55">sensor.tara.json</text>
+        <text x="20" y="162" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="#565a55">own repo · tag v2.1</text>
+        <text x="20" y="190" font-family="Inter, sans-serif" font-size="13" fill="#2f7d6e">threats · trees · measures</text>
+        <text x="20" y="208" font-family="Inter, sans-serif" font-size="13" fill="#2f7d6e">assumptions of use</text>
+        <path d="M212 132 C 250 132, 252 74, 290 74" fill="none" stroke="#2a4d8f" stroke-width="1.6" marker-end="url(#cd-arrow)"/>
+        <path d="M212 184 C 250 184, 252 242, 290 242" fill="none" stroke="#2a4d8f" stroke-width="1.6" marker-end="url(#cd-arrow)"/>
+        <text x="224" y="72" font-family="IBM Plex Mono, monospace" font-size="12" fill="#2a4d8f">pinned</text>
+        <text x="224" y="262" font-family="IBM Plex Mono, monospace" font-size="12" fill="#2a4d8f">pinned</text>
+        <rect x="292" y="10" width="242" height="128" rx="6" fill="#ffffff" stroke="#2a4d8f" stroke-width="1.5"/>
+        <text x="306" y="36" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="600" fill="#171b1f">Machine A</text>
+        <rect x="306" y="50" width="90" height="34" rx="17" fill="#efeee8" stroke="#2f7d6e"/>
+        <text x="351" y="72" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13.5" fill="#171b1f">SD1</text>
+        <rect x="408" y="50" width="112" height="34" rx="17" fill="#efeee8" stroke="#2f7d6e"/>
+        <text x="464" y="72" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13.5" fill="#171b1f">SD2 ×4</text>
+        <text x="306" y="118" font-family="Inter, sans-serif" font-size="13" fill="#b5762a">impact · context · checklist</text>
+        <rect x="292" y="178" width="242" height="128" rx="6" fill="#ffffff" stroke="#2a4d8f" stroke-width="1.5"/>
+        <text x="306" y="204" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="600" fill="#171b1f">Machine B</text>
+        <rect x="306" y="218" width="90" height="34" rx="17" fill="#efeee8" stroke="#2f7d6e"/>
+        <text x="351" y="240" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13.5" fill="#171b1f">SD1</text>
+        <text x="408" y="240" font-family="Inter, sans-serif" font-size="13" fill="#ad4f34">newer state ↻</text>
+        <text x="306" y="286" font-family="Inter, sans-serif" font-size="13" fill="#b5762a">impact · context · checklist</text>
+      </svg>
+    </div>
+  </div>
+  <div class="features">
+    <div class="feature"><div class="fnum">01</div><h3>Pinned, not copied</h3><p>Imported at a commit or tag of the component's repository. Several instances get their own prefix; identical units in one place are one instance with a quantity.</p></div>
+    <div class="feature"><div class="fnum">02</div><h3>Rated in the machine's context</h3><p>Intrinsic factors come from the component. Impact, context factors and the window of opportunity of every attack path are rated by the machine — never imported.</p></div>
+    <div class="feature"><div class="fnum">03</div><h3>Measures that hold — or not</h3><p>A component measure lowers the machine's risk only while it is implemented and every assumption of use it relies on is fulfilled here, with evidence. Otherwise: unclear or not effective, shown as such.</p></div>
+    <div class="feature"><div class="fnum">04</div><h3>Newer states, explicit updates</h3><p><em>Check</em> finds a newer state of the component; <em>Update…</em> shows what changed and which of your decisions it touches. The deviations go back to the component team as Markdown.</p></div>
+  </div>
+</section>
+
 <section id="workflow-diagram">
   <div class="sec-head"><span class="sec-tag">Workflow</span><h2 class="sec-title">One fixed pipeline, per project</h2></div>
   <div style="max-width:480px; margin:0 auto;">
@@ -116,12 +179,12 @@ description: "TARAflow is a model-driven, relationship-based TARA tool for embed
   <div class="sec-head"><span class="sec-tag">Capabilities</span><h2 class="sec-title">What's in the current build</h2></div>
   <div class="features">
     <div class="feature"><div class="fnum">01</div><h3>Knowledge graph</h3><p>Asset-to-asset and asset-to-DFD relationships form a knowledge graph — and can include hazard items for full cause-and-effect chains. The asset graph shows it layer by layer, and relations can be modeled right there.</p></div>
-    <div class="feature"><div class="fnum">02</div><h3>Embedded &amp; leveled modeling</h3><p>Interface, Physical Boundary and Chip Boundary elements make physical attack surfaces explicit. Leveled DFDs decompose a multiprocess on its own page — one model, one threat register.</p></div>
+    <div class="feature"><div class="fnum">02</div><h3>Embedded &amp; leveled modeling</h3><p>Interface, Physical Boundary and Chip Boundary elements make physical attack surfaces explicit. Leveled DFDs decompose a multiprocess on its own page — one model, one threat register. A reused component comes in as an imported TARA.</p></div>
     <div class="feature"><div class="fnum">03</div><h3>DFD-driven threat generation</h3><p>STRIDE threats proposed per element and per interaction, using context from the modeled system.</p></div>
     <div class="feature"><div class="fnum">04</div><h3>Closed-loop mitigation</h3><p>Catalog and project mitigations, tracked in Jira or Azure DevOps (GitHub, GitLab, OpenProject in preview), with before/after risk comparison. The DFD reports a mitigation marked done that the model contradicts — not every planned one.</p></div>
     <div class="feature"><div class="fnum">05</div><h3>Attack-path analysis</h3><p>Threat-anchored attack trees with feasibility and attack-potential evaluation. An AND gate is one attack path per combination of its steps.</p></div>
     <div class="feature"><div class="fnum">06</div><h3>Security &amp; safety together</h3><p>A BowTie-based hazard workflow feeds physical-impact and safety-override rules into the same risk model.</p></div>
-    <div class="feature"><div class="fnum">07</div><h3>Auditability</h3><p>Git-based history, signed commits, authorized-signer management and the Audit Verification Engine.</p></div>
+    <div class="feature"><div class="fnum">07</div><h3>Auditability</h3><p>Git-based history, signed commits, authorized-signer management and the Audit Verification Engine — which also checks that every imported component still matches its recorded snapshot.</p></div>
     <div class="feature"><div class="fnum">08</div><h3>Headless reporting &amp; verification</h3><p>The same Markdown, AsciiDoc, HTML, PDF and StrictDoc output from <code>taraflow-report</code> in CI/CD, and <code>taraflow-verify</code> to check the audit trail — no desktop app required.</p></div>
   </div>
 </section>
