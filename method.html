@@ -233,6 +233,22 @@ reversible_minor | _major    HIGH        MED+</div>
   </div>
 </section>
 
+<section id="components">
+  <div class="sec-head"><span class="sec-tag">11</span><h2 class="sec-title">Component TARAs: one graph per component, composed per machine</h2></div>
+  <p style="font-size:0.9rem; color:var(--ink-dim); margin-bottom:12px;">A reused component — a sensor, a controller, a supplier's module — has its own graph and its own TARA. A machine imports a <strong>pinned state</strong> of it; the component's part of the graph stays read-only. The split follows one question: <em>does the value depend on where the component is installed?</em></p>
+  <table class="stride-table" style="margin-bottom:16px;">
+    <thead><tr><th></th><th>From the component</th><th>Decided by the machine</th></tr></thead>
+    <tbody>
+      <tr><td class="tmono">Model</td><td class="tdim">DFD, assets and their relations, threats, attack trees</td><td class="tdim">external-entity mapping, quantity, relevance on boundary flows</td></tr>
+      <tr><td class="tmono">Likelihood</td><td class="tdim">intrinsic factors — elapsed time, expertise, knowledge, equipment</td><td class="tdim">context factors and the window of opportunity of every attack path</td></tr>
+      <tr><td class="tmono">Impact</td><td class="tdim">—</td><td class="tdim">the impact of the component's assets in this machine; hazards</td></tr>
+      <tr><td class="tmono">Treatment</td><td class="tdim">measures, assumptions of use, supporting claims</td><td class="tdim">whether each assumption is fulfilled here, with evidence</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:0.9rem; color:var(--ink-dim); margin:12px 0 8px;">A component measure is credited in the machine only while it <strong>holds</strong>: the component implemented it, and every assumption of use it relies on is fulfilled in this installation with implemented evidence. Otherwise its effect is <em>unclear</em> or <em>not effective</em> and the machine's risk keeps its value before treatment — conservative by default, like the safety override above.</p>
+  <p style="font-size:0.88rem; color:var(--ink-mute); margin-top:12px;">What the machine decides differently from the component — goals added, assumptions not fulfilled, relevances overridden, factors rated anew — is a deviation, reported back to the component team. A newer component state is never taken over silently: the update lists the decisions it affects.</p>
+</section>
+
 <div class="notice-box">
   <p><strong>Source:</strong> this page summarizes <code>taraflow-asset-beziehungen.md</code> and <code>taraflow-asset-zu-asset-beziehungen.md</code> from the project's internal documentation. Both documents go substantially deeper (full relationship catalogs per asset-category pair, transitivity algebra, validation rules, and TypeScript interfaces) — this page covers the concepts needed to understand the model, not the full specification.</p>
 </div>
