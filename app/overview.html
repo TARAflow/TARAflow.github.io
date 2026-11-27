@@ -57,8 +57,9 @@ description: "Create a project, describe it and tag it. The tags select the meth
 <section>
   <div class="sec-head"><span class="sec-tag">05</span><h2 class="sec-title">Methodology and Sources</h2></div>
   <ul class="bullet-list">
-    <li>Overview → <em>Methodology</em>: the method the project applies, read-only and derived from the configuration, with the report's wording; scales, matrix and acceptance criteria are edited in the Risk tab's configuration</li>
-    <li>Project settings: strict validation, auto save and its interval</li>
+    <li>Overview → <em>Methodology</em>: the method the project applies — e.g. <em>ETSI TVRA + EN 50742 Approach A</em> — read-only and derived from the configuration, with the report's wording and the threat catalogue version; scales, matrix and acceptance criteria are edited in the Risk tab's configuration</li>
+    <li>Project settings: strict validation, auto save and its interval, and whether the DFD shows exposure levels (by default on in EN 50742 projects)</li>
+    <li>A tag change that switches off risk factors asks first, naming the factors and the number of ratings it deletes</li>
     <li>Overview → <em>Sources</em>: the repository and release the TARA was performed against — URL and a branch, release branch, tag or commit; <em>Resolve</em> checks it with <code>git ls-remote</code> after asking once per host, says why it failed (no such repository, no access, no network, no answer) and never waits on a password prompt</li>
     <li>Repository URLs are stored without credentials; a URL with a token in it is flagged — remove it and revoke the token, since it stays in the git history</li>
   </ul>

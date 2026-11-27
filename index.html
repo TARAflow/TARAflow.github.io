@@ -69,7 +69,7 @@ description: "TARAflow is a model-driven, relationship-based TARA tool for embed
 <main class="hero">
   <div class="hero-layout">
     <div>
-      <a class="new-badge" href="#components"><span class="nb-tag">New in 0.19</span>Component TARAs: analyse once, use in every machine →</a>
+      <a class="new-badge" href="#en50742"><span class="nb-tag">New in 0.20</span>EN 50742 for both roles: machine and component →</a>
       <div class="eyebrow">Threat Analysis &amp; Risk Assessment</div>
       <h1>A knowledge-graph-driven TARA workflow for connected and embedded systems.</h1>
       <p class="sub">TARAflow builds a knowledge graph from your DFD, its assets and the relationships between them. Hazard items can sit inside the same relationship chains, giving you a traceable cause-and-effect path from a hazard, through threats and risks, to mitigation.</p>
@@ -118,8 +118,63 @@ description: "TARAflow is a model-driven, relationship-based TARA tool for embed
   </div>
 </section>
 
+<section id="en50742">
+  <div class="sec-head"><span class="sec-tag">New in 0.20</span><h2 class="sec-title">EN 50742 for both roles: machine and component</h2></div>
+  <div class="comp-layout">
+    <div class="comp-lead">
+      <p>EN 50742 asks how far a cyber attack can reach a safety function. TARAflow 0.20 covers both roles of a machine part: <strong>Approach A</strong> for the machine — a security-related safety level (SRSL) for every risk that can reach a safety function — and <strong>Approach B</strong> for a component — the IEC 62443-4-2 requirements of Table 4 for its safety functions.</p>
+      <p>Which part of the model the standard is about is decided by the model as well. Mark a trust boundary as <strong>safety zone</strong>: every flow crossing its border and every interface such a flow passes is relevant. Without a zone, the interfaces and flows on a path to a safety function are. Everything else is rated as usual.</p>
+      <div class="comp-links">
+        <a class="btn btn-primary" href="{{ '/app/compliance.html' | relative_url }}#en50742">How EN 50742 works in TARAflow</a>
+      </div>
+    </div>
+    <div class="comp-diagram">
+      <svg viewBox="0 0 540 316" role="img" aria-labelledby="en50742-diagram-title">
+        <title id="en50742-diagram-title">A machine with a safety zone: the controller P-1 and its configuration store DS-1 lie inside the yellow, dashed safety zone. The service laptop's flow enters the zone through the USB interface IF-1 with exposure level EL2 — this flow and interface are relevant for EN 50742. The HMI's flow to the logger outside the zone and the flow inside the zone are not.</title>
+        <defs>
+          <marker id="en-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a4d8f"/></marker>
+          <marker id="en-arrow-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a9d96"/></marker>
+        </defs>
+        <rect x="4" y="4" width="532" height="308" rx="6" fill="#ffffff" stroke="#565a55" stroke-width="1.2"/>
+        <text x="18" y="26" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="600" fill="#171b1f">Machine</text>
+        <rect x="262" y="40" width="258" height="250" rx="6" fill="#fbf3dc" stroke="#d29b1f" stroke-width="2" stroke-dasharray="8 5"/>
+        <text x="276" y="62" font-family="IBM Plex Mono, monospace" font-size="12" fill="#9a6d10">Safety zone (EN 50742)</text>
+        <rect x="18" y="104" width="128" height="46" rx="4" fill="#efeee8" stroke="#565a55"/>
+        <text x="82" y="132" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" fill="#171b1f">Service laptop</text>
+        <rect x="244" y="110" width="36" height="34" rx="3" fill="#ffffff" stroke="#2a4d8f" stroke-width="1.6"/>
+        <text x="262" y="132" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#2a4d8f">IF-1</text>
+        <text x="262" y="102" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#ad4f34">EL2</text>
+        <path d="M146 127 L242 127" fill="none" stroke="#2a4d8f" stroke-width="2.4" marker-end="url(#en-arrow)"/>
+        <path d="M280 127 L338 127" fill="none" stroke="#2a4d8f" stroke-width="2.4" marker-end="url(#en-arrow)"/>
+        <text x="156" y="118" font-family="IBM Plex Mono, monospace" font-size="11" fill="#2a4d8f">DF-3</text>
+        <text x="156" y="146" font-family="IBM Plex Mono, monospace" font-size="11" fill="#2a4d8f">relevant</text>
+        <circle cx="384" cy="127" r="44" fill="#efeee8" stroke="#2f7d6e" stroke-width="1.5"/>
+        <text x="384" y="124" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#171b1f">P-1</text>
+        <text x="384" y="141" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#565a55">Controller</text>
+        <path d="M384 171 L384 222" fill="none" stroke="#9a9d96" stroke-width="1.5" marker-end="url(#en-arrow-dim)"/>
+        <line x1="334" y1="226" x2="434" y2="226" stroke="#2f7d6e" stroke-width="1.5"/>
+        <line x1="334" y1="262" x2="434" y2="262" stroke="#2f7d6e" stroke-width="1.5"/>
+        <text x="384" y="249" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" fill="#171b1f">DS-1 Config</text>
+        <text x="392" y="202" font-family="IBM Plex Mono, monospace" font-size="11" fill="#9a9d96">DF-2</text>
+        <rect x="18" y="226" width="96" height="40" rx="4" fill="#efeee8" stroke="#9a9d96"/>
+        <text x="66" y="251" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" fill="#565a55">HMI</text>
+        <circle cx="194" cy="246" r="34" fill="#ffffff" stroke="#9a9d96" stroke-width="1.3"/>
+        <text x="194" y="250" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#565a55">Logger</text>
+        <path d="M114 246 L158 246" fill="none" stroke="#9a9d96" stroke-width="1.5" marker-end="url(#en-arrow-dim)"/>
+        <text x="18" y="296" font-family="IBM Plex Mono, monospace" font-size="11" fill="#9a9d96">outside the zone · rated as usual</text>
+      </svg>
+    </div>
+  </div>
+  <div class="features">
+    <div class="feature"><div class="fnum">01</div><h3>Approach A — the machine</h3><p>The relevant risks get exposure level, attacker capability and window of opportunity, and an SRSL from the attack potential and the severity on the safety function. SRSL 0 only for an isolated safety function. The mandated controls stay — also for a risk accepted or set to <em>won't</em>.</p></div>
+    <div class="feature"><div class="fnum">02</div><h3>Approach B — the component</h3><p>The tag <em>EN 50742 B</em> opens the IEC 62443-4-2 requirements of Table 4 at a fixed SL-T (FR1–FR3, FR7: 2; FR5, FR6: 1), completed by the EN 50742 clauses. It brings <em>IEC 62443</em> along; both matrices share your statements.</p></div>
+    <div class="feature"><div class="fnum">03</div><h3>Seen in the diagram</h3><p>Exposure levels at boundaries and interfaces, the safety zone as a yellow dashed frame — drawn by the app, never stored. The page images in the report show them, with a legend.</p></div>
+    <div class="feature"><div class="fnum">04</div><h3>Guard rails</h3><p>Every audit commit names every change of the file. Each threat generation records the catalogue version. An ⓘ next to every element shows what the DFD knows about it while you rate its threats and risks.</p></div>
+  </div>
+</section>
+
 <section id="components">
-  <div class="sec-head"><span class="sec-tag">New in 0.19</span><h2 class="sec-title">Component TARAs: analyse once, use in every machine</h2></div>
+  <div class="sec-head"><span class="sec-tag">Since 0.19</span><h2 class="sec-title">Component TARAs: analyse once, use in every machine</h2></div>
   <div class="comp-layout">
     <div class="comp-lead">
       <p>A sensor, a controller, a supplier's module: the same component sits in many machines — and is analysed again in every one of them. With TARAflow 0.19 the component team keeps <strong>one TARA in its own repository</strong>, and every machine <strong>imports a pinned state of it</strong>.</p>
@@ -184,7 +239,7 @@ description: "TARAflow is a model-driven, relationship-based TARA tool for embed
     <div class="feature"><div class="fnum">04</div><h3>Closed-loop mitigation</h3><p>Catalog and project mitigations, tracked in Jira or Azure DevOps (GitHub, GitLab, OpenProject in preview), with before/after risk comparison. The DFD reports a mitigation marked done that the model contradicts — not every planned one.</p></div>
     <div class="feature"><div class="fnum">05</div><h3>Attack-path analysis</h3><p>Threat-anchored attack trees with feasibility and attack-potential evaluation. An AND gate is one attack path per combination of its steps.</p></div>
     <div class="feature"><div class="fnum">06</div><h3>Security &amp; safety together</h3><p>A BowTie-based hazard workflow feeds physical-impact and safety-override rules into the same risk model.</p></div>
-    <div class="feature"><div class="fnum">07</div><h3>Auditability</h3><p>Git-based history, signed commits, authorized-signer management and the Audit Verification Engine — which also checks that every imported component still matches its recorded snapshot.</p></div>
+    <div class="feature"><div class="fnum">07</div><h3>Auditability</h3><p>Git-based history, signed commits, authorized-signer management and the Audit Verification Engine — which also checks that every imported component still matches its recorded snapshot. Every commit names every change of the file.</p></div>
     <div class="feature"><div class="fnum">08</div><h3>Headless reporting &amp; verification</h3><p>The same Markdown, AsciiDoc, HTML, PDF and StrictDoc output from <code>taraflow-report</code> in CI/CD, and <code>taraflow-verify</code> to check the audit trail — no desktop app required.</p></div>
   </div>
 </section>
@@ -198,7 +253,7 @@ description: "TARAflow is a model-driven, relationship-based TARA tool for embed
     <div class="feature"><div class="fnum">D</div><h3>Gaps and CRA view</h3><p>A to-do list per element up to the SL-T; the report adds the statement of applicability, the CRA view by Annex I letter and the gaps with suggested mitigations.</p></div>
     <div class="feature"><div class="fnum">E</div><h3>Model fields for the matrix</h3><p>Accounts, password rules, role mapping, default credentials, login lockout, update delivery, secure channels, key renewal — each asked only where it is meaningful, so more rows are decided by the model instead of a statement.</p></div>
     <div class="feature"><div class="fnum">F</div><h3>Black boxes</h3><p>A PLC drawn as a box or a supplier's module: a multiprocess without a child page summarises what it contains, and the matrix checks it like the processes and data stores it stands for.</p></div>
-    <div class="feature"><div class="fnum">G</div><h3>EN 50742 Approach A</h3><p>23 baseline requirements checked against the model, the risks (SRSL, mandated §7.4.3 controls) and the project data; the highest SRSL per safety function and the interfaces on the path to it.</p></div>
+    <div class="feature"><div class="fnum">G</div><h3>EN 50742 Approach A and B</h3><p>A for the machine: the baseline requirements checked against the model, the SRSL of the relevant risks and their mandated §7.4.3 controls. B for a component: the IEC 62443-4-2 requirements of Table 4 for its safety functions. Both look at the safety zone's interfaces and flows.</p></div>
     <div class="feature"><div class="fnum">H</div><h3>Information missing</h3><p>A row the model cannot decide yet names the empty field per element — fill it and the model decides the row.</p></div>
   </div>
 </section>

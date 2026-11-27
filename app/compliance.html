@@ -2,20 +2,20 @@
 layout: default
 section: app
 title: "TARAflow — App — Compliance"
-description: "Requirement matrices derived from the TARA you already have — IEC 62443-4-2 (classic or CRA edition) and EN 50742 Approach A."
+description: "Requirement matrices derived from the TARA you already have — IEC 62443-4-2 (classic or CRA edition) and EN 50742 Approach A and B."
 ---
 
 <div class="page-head">
   <div class="eyebrow">App / 09</div>
   <h1>Compliance</h1>
-  <p>The requirement matrices of your component — IEC 62443-4-2 in the classic edition (2019) or the CRA edition EN IEC 62443-4-2, and EN 50742 Approach A — derived from the DFD, the risk treatment and the project data you already have. Rows are checked, not ticked.</p>
+  <p>The requirement matrices of your component — IEC 62443-4-2 in the classic edition (2019) or the CRA edition EN IEC 62443-4-2, and EN 50742 Approach A (machine) and B (component) — derived from the DFD, the risk treatment and the project data you already have. Rows are checked, not ticked.</p>
 </div>
 
 <section>
   <div class="sec-head"><span class="sec-tag">01</span><h2 class="sec-title">Choosing the Matrix</h2></div>
   <ul class="bullet-list">
     <li>The tag decides: <code>IEC 62443</code> for the classic edition with its device categories, <code>EN IEC 62443 (CRA)</code> for the CRA edition (draft prAA:2026, marked as draft)</li>
-    <li>With both tags the two editions appear side by side as sub-tabs; the EN 50742 A tag adds a sub-tab of its own</li>
+    <li>With both tags the two editions appear side by side as sub-tabs; the EN 50742 A or B tag adds a sub-tab of its own (B brings the IEC 62443 tag along)</li>
     <li>One statement per requirement holds in both editions — switching between the classic and the CRA tag keeps your statements</li>
   </ul>
 </section>
@@ -65,14 +65,39 @@ description: "Requirement matrices derived from the TARA you already have — IE
   </ul>
 </section>
 
-<section>
-  <div class="sec-head"><span class="sec-tag">06</span><h2 class="sec-title">EN 50742 Approach A</h2></div>
+<section id="en50742">
+  <div class="sec-head"><span class="sec-tag">06</span><h2 class="sec-title">EN 50742: What the Standard Is About</h2></div>
   <ul class="bullet-list">
-    <li>With the EN 50742 A tag the Compliance tab shows the 23 baseline requirements next to the IEC 62443 editions</li>
-    <li>Checked against the model, the risks (SRSL, mandated §7.4.3 controls) and the project data — hazards, safety functions, window of opportunity, system definition</li>
-    <li>The header shows the highest SRSL per safety function and the interfaces on the path to it, derived from the DFD; a one-way boundary (data diode) ends the path</li>
-    <li>The report has its own part in the requirement matrix chapter</li>
+    <li>EN 50742 is about the interfaces to the safety functions and the data flows crossing them. Mark a trust boundary as <em>Safety zone (EN 50742)</em> (next to its type): every flow crossing its border and every interface such a flow passes is relevant</li>
+    <li>Without a zone, the interfaces and flows on a path to a safety function are relevant; a one-way boundary (data diode) ends the path. Imported components are judged by the elements the import put into the machine</li>
+    <li>The matrix covers the relevant interfaces and flows and the elements they reach directly — the chip next to its title names the safety zone. Without a zone or a linked safety function the model rows stay <em>unknown</em></li>
+    <li>In the DFD, exposure levels appear as small text at boundaries and interfaces and the safety zone as a yellow dashed frame — drawn by the app, never stored; a project setting turns the texts on or off</li>
   </ul>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-tag">07</span><h2 class="sec-title">EN 50742 Approach A — the Machine</h2></div>
+  <ul class="bullet-list">
+    <li>With the EN 50742 A tag the Compliance tab shows the baseline requirements next to the IEC 62443 editions, checked against the model, the risks and the project data — hazards, safety functions, window of opportunity, system definition</li>
+    <li>Only the relevant risks get exposure level, attacker capability and window of opportunity and an SRSL; the others are rated as usual, and the risk dialog says why. Attack-path risks are relevant through the steps that name a relevant interface or flow</li>
+    <li>SRSL 0 only for an isolated safety function — every interface on a path to it has EL0; otherwise its risks get at least SRSL 1</li>
+    <li>Accepting a risk or setting it to <em>won't</em> lifts no SRSL control — such a risk stays open and stays in the SRSL chapter of the report. A threat that does not apply is dismissed at the threat as <em>not relevant</em>, on a relevant interface with a note</li>
+    <li>The header shows the highest SRSL per safety function and the interfaces on the path to it</li>
+    <li>Audit records (7.3.4): the data store field <em>Audit records kept</em>; a store that keeps the audit logs at least 5 years meets the row also outside the scope, as a supporting measure</li>
+  </ul>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-tag">08</span><h2 class="sec-title">EN 50742 Approach B — the Component</h2></div>
+  <ul class="bullet-list">
+    <li>The tag <em>EN 50742 B</em> (prEN 50742:2025, component role) opens the IEC 62443-4-2:2019 requirements of Table 4 for the component's safety functions at a fixed SL-T — FR1–FR3 and FR7: 2, FR5 and FR6: 1</li>
+    <li>Variants Table 4 does not name are shown as recommended, not counted; the EN 50742 clauses of Clauses 4, 6, 8 and 9 and the system role as a statement complete it</li>
+    <li>The IEC 62443 matrix and the B matrix share their statements</li>
+    <li>The risks keep the standard factors: R = L × I is the cyber risk, the safety side of B is the fixed requirement set</li>
+  </ul>
+  <div class="notice-box">
+    <p><strong>Examples:</strong> <em>EN50742-A-SafetyZone</em> and <em>EN50742-B-SafetyZone</em> in <a href="https://github.com/TARAflow/TARAflow_Examples" target="_blank" rel="noopener">TARAflow_Examples</a>. The report has its own part per approach in the requirement matrix chapter.</p>
+  </div>
 </section>
 
 <div class="foot-nav">

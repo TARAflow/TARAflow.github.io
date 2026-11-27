@@ -42,7 +42,8 @@ TARAflow treats the assessment as a **connected graph** so that traceability is 
 
 - **Graph-based modeling** — assets, data flows and threats live in a connected graph; relationships are first-class.
 - **Asset graph** — a view of the asset relationships across layers (data → function → system → infrastructure, plus process, service, physical, human and environment), with a focus view, search, and an edit mode to connect assets and relate DFD elements under the same rules as the rest of the tool.
-- **Component TARAs** *(new in 0.19)* — analyse a reused component once and import its TARA into every machine that contains it, pinned to a commit of the component's repository. The machine rates impact, context factors and the window of opportunity; a component measure counts only while the assumptions of use it relies on are fulfilled; newer component states are checked and taken over as explicit updates.
+- **EN 50742 for machine and component** *(new in 0.20)* — Approach A gives every risk that can reach a safety function an SRSL; Approach B opens the IEC 62443-4-2 requirements of Table 4 for a component's safety functions. A trust boundary marked as safety zone decides which interfaces and flows the standard is about.
+- **Component TARAs** *(since 0.19)* — analyse a reused component once and import its TARA into every machine that contains it, pinned to a commit of the component's repository. The machine rates impact, context factors and the window of opportunity; a component measure counts only while the assumptions of use it relies on are fulfilled; newer component states are checked and taken over as explicit updates.
 - **DFD-driven threat generation** — draw or import a data-flow diagram; STRIDE threats are proposed per element and per interaction.
 - **Attack-tree threat modeling** — a third threat generator alongside per-element/per-interaction STRIDE: model attacker paths as trees, feasibility-rated per ISO 21434 Annex G or IEC 62443, synced into the risk register with full provenance.
 - **Hazard identification (Bowtie)** — a dedicated safety-analysis workflow feeding physical impact and safety-override rules directly into the risk model.
@@ -58,7 +59,7 @@ TARAflow treats the assessment as a **connected graph** so that traceability is 
 | IEC 62443 | Industrial automation &amp; control systems (OT/ICS) |
 | ISO/SAE 21434 | Automotive cybersecurity engineering |
 | EU Cyber Resilience Act (CRA) | Products with digital elements |
-| EN 50742 | Attacker-potential / risk methodology |
+| EN 50742 | Machinery: security of safety functions — Approach A (machine) and B (component) |
 | STRIDE | Threat categorization |
 | CIANAAA | Protection-goal model (C/I/A + N/AuthN/AuthZ/Acc) |
 

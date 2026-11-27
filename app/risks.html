@@ -20,7 +20,7 @@ description: "Score likelihood per threat, compute Risk = Impact × Likelihood, 
         <li><strong>Standard</strong> — skill level, motive, opportunity, ease of exploit, weighted mean</li>
         <li><strong>ISO/SAE 21434</strong> — attack potential per ISO/IEC 18045: elapsed time, expertise, knowledge, window of opportunity, equipment</li>
         <li><strong>ETSI TVRA</strong> — TS 102 165-1: time, expertise, knowledge, opportunity, equipment, intensity</li>
-        <li><strong>EN 50742 A</strong> — attack potential AP = (EL × WoO) + AC: exposure level and attacker capability per risk, window of opportunity once for the project</li>
+        <li><strong>EN 50742 A</strong> — attack potential AP = (EL × WoO) + AC: exposure level and attacker capability per relevant risk, window of opportunity once for the project; risks outside the safety zone are rated with the base method</li>
       </ul>
     </li>
     <li>Risk = Impact × Likelihood on a configurable 3-, 4- or 5-level matrix</li>
@@ -47,7 +47,9 @@ description: "Score likelihood per threat, compute Risk = Impact × Likelihood, 
     <li>ISO/SAE 21434: the attack paths of one tree form a threat scenario — its value and residual are the highest of its paths; treatment options Avoid / Reduce / Share / Retain (15.9); a review list names Retain at a value of 4 or more and Reduce at value 1 — nothing changes automatically</li>
     <li>Before/after toggle: compare risk score before and after proposed mitigations</li>
     <li>Treatment options Eliminate / Reduce / Accept / Transfer / Share</li>
-    <li>Won't risks are listed in their own table with their justification; a missing justification is flagged</li>
+    <li>Won't risks are listed in their own table with their justification (and their SRSL in EN 50742 A); a missing justification is flagged</li>
+    <li>EN 50742 A: a column <em>Safety</em> and the filter <em>Only safety-relevant</em>; accepting a risk or setting it to <em>won't</em> lifts no SRSL control</li>
+    <li>The status chip of the Risks tab names why risks are still open, and which</li>
     <li>Risk register exportable to documentation and ticket systems</li>
   </ul>
 </section>
@@ -55,6 +57,7 @@ description: "Score likelihood per threat, compute Risk = Impact × Likelihood, 
 <section>
   <div class="sec-head"><span class="sec-tag">04</span><h2 class="sec-title">Risk Dialog</h2></div>
   <ul class="bullet-list">
+    <li>The title names the threat's element or flow, with an ⓘ that shows what the DFD knows about it</li>
     <li>Feasibility | Impact | Risk, each with where it comes from — attack-tree path and attack potential, damage scenario</li>
     <li>The residual is rated with the five attack-potential factors, listed least likely first</li>
     <li>A findings panel lists the risk findings; a click opens the risk dialog on the tab where the finding is fixed</li>

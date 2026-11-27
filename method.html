@@ -249,6 +249,21 @@ reversible_minor | _major    HIGH        MED+</div>
   <p style="font-size:0.88rem; color:var(--ink-mute); margin-top:12px;">What the machine decides differently from the component — goals added, assumptions not fulfilled, relevances overridden, factors rated anew — is a deviation, reported back to the component team. A newer component state is never taken over silently: the update lists the decisions it affects.</p>
 </section>
 
+<section id="en50742">
+  <div class="sec-head"><span class="sec-tag">12</span><h2 class="sec-title">EN 50742: relevance from the graph</h2></div>
+  <p style="font-size:0.9rem; color:var(--ink-dim); margin-bottom:12px;">EN 50742 is about the interfaces to the safety functions and the data flows crossing them — not about every threat of the machine. TARAflow derives this part from the model instead of a list kept by hand:</p>
+  <table class="stride-table" style="margin-bottom:16px;">
+    <thead><tr><th></th><th>Relevant</th><th>Consequence</th></tr></thead>
+    <tbody>
+      <tr><td class="tmono">Safety zone</td><td class="tdim">every flow crossing the border of a trust boundary marked as safety zone, and every interface such a flow passes</td><td class="tdim">the zone is the yellow, safety-related part of the machine</td></tr>
+      <tr><td class="tmono">Without a zone</td><td class="tdim">the interfaces and flows on a path to a safety function (an asset with a physical impact)</td><td class="tdim">a one-way boundary ends the path</td></tr>
+      <tr><td class="tmono">Approach A</td><td class="tdim">risks on relevant interfaces and flows, and attack paths through them</td><td class="tdim">an SRSL from the attack potential and the severity; the others are rated as usual</td></tr>
+      <tr><td class="tmono">Approach B</td><td class="tdim">the component's safety functions</td><td class="tdim">a fixed requirement set (IEC 62443-4-2, Table 4); the risk stays R = L × I</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:0.9rem; color:var(--ink-dim); margin:12px 0 8px;">The SRSL is <strong>separate</strong> from the residual risk R = L × I: exposure level, window of opportunity and attacker capability feed only the SRSL. A safety function counts as isolated — SRSL 0 — only when every interface on a path to it has exposure level 0. And accepting a cyber risk does not lift the security controls the SRSL mandates.</p>
+</section>
+
 <div class="notice-box">
   <p><strong>Source:</strong> this page summarizes <code>taraflow-asset-beziehungen.md</code> and <code>taraflow-asset-zu-asset-beziehungen.md</code> from the project's internal documentation. Both documents go substantially deeper (full relationship catalogs per asset-category pair, transitivity algebra, validation rules, and TypeScript interfaces) — this page covers the concepts needed to understand the model, not the full specification.</p>
 </div>

@@ -6,7 +6,7 @@ description: "Analyse a reused component once and import its TARA into every mac
 ---
 
 <div class="page-head">
-  <div class="eyebrow">App / 03b · new in 0.19</div>
+  <div class="eyebrow">App / 03b · since 0.19</div>
   <h1>Component TARAs</h1>
   <p>Analyse a reused component once — a sensor, a controller, a supplier's module — and import its TARA into every machine that contains it. The import is pinned to a commit of the component's repository; the machine decides only what depends on the machine.</p>
 </div>
@@ -38,6 +38,8 @@ description: "Analyse a reused component once and import its TARA into every mac
     <li>Each instance gets a prefix before the component's ids — <code>SD1</code>, <code>SD2</code> — so <code>SD1:P-1</code> and <code>SD2:P-1</code> stay apart in threats, risks and the report</li>
     <li>Identical units in the same place, with the same connections, are one instance with a <em>quantity</em> — one analysis for all of them</li>
     <li>Another place or other connections: a further instance with its own child page and its own ratings</li>
+    <li><em>Change prefix…</em> (multiprocess tab <em>Component</em>, or Overview → Components): every id of the instance follows, your decisions on it stay; the import proposes no prefix the component uses inside</li>
+    <li>The instance's boundaries carry the prefix too — <em>[SD1:CASE]</em>, <em>[C1:SD1:CASE]</em> for a nested import</li>
     <li><em>Copy ratings from another instance…</em> takes over factors, relevance overrides, window of opportunity, assumption status and impact once; afterwards both instances are independent</li>
   </ul>
 </section>
@@ -69,6 +71,7 @@ description: "Analyse a reused component once and import its TARA into every mac
     <li><em>Follow branch …</em> when the checked-out branch of the component has a newer state than the branch the import follows</li>
     <li><em>Update…</em> shows what changed, which of your decisions are affected, new external entities to map and threats or attack paths to pair with their predecessors — and says so when no decision is affected</li>
     <li>Decisions that no longer fit are listed for review; nothing is taken over silently</li>
+    <li>An instance inserted by an older TARAflow is named by <em>Check</em> and offered <em>Refresh stored state…</em> — also when the component is unchanged</li>
     <li><em>Discard update</em> goes back to the state before it until you save; a committed update is undone with git</li>
   </ul>
 </section>
