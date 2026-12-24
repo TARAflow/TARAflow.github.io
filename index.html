@@ -69,7 +69,7 @@ description: "TARAflow is a model-driven, relationship-based TARA tool for embed
 <main class="hero">
   <div class="hero-layout">
     <div>
-      <a class="new-badge" href="#en50742"><span class="nb-tag">New in 0.20</span>EN 50742 for both roles: machine and component →</a>
+      <a class="new-badge" href="#physical"><span class="nb-tag">New in 0.21</span>Sensors, actuators and safety functions as barriers →</a>
       <div class="eyebrow">Threat Analysis &amp; Risk Assessment</div>
       <h1>A knowledge-graph-driven TARA workflow for connected and embedded systems.</h1>
       <p class="sub">TARAflow builds a knowledge graph from your DFD, its assets and the relationships between them. Hazard items can sit inside the same relationship chains, giving you a traceable cause-and-effect path from a hazard, through threats and risks, to mitigation.</p>
@@ -118,11 +118,90 @@ description: "TARAflow is a model-driven, relationship-based TARA tool for embed
   </div>
 </section>
 
-<section id="en50742">
-  <div class="sec-head"><span class="sec-tag">New in 0.20</span><h2 class="sec-title">EN 50742 for both roles: machine and component</h2></div>
+<section id="physical">
+  <div class="sec-head"><span class="sec-tag">New in 0.21</span><h2 class="sec-title">Physical attacks, sensors and actuators, safety functions as barriers</h2></div>
   <div class="comp-layout">
     <div class="comp-lead">
-      <p>EN 50742 asks how far a cyber attack can reach a safety function. TARAflow 0.20 covers both roles of a machine part: <strong>Approach A</strong> for the machine — a security-related safety level (SRSL) for every risk that can reach a safety function — and <strong>Approach B</strong> for a component — the IEC 62443-4-2 requirements of Table 4 for its safety functions.</p>
+      <p>A machine is attacked not only over its network. TARAflow 0.21 gives <strong>sensors, actuators, chips and flows that leave an enclosure</strong> threats of their own: a sensor by its stimulus domain, an actuator by its class, a cable leaving the enclosure as a field cable, a chip by its type and side-channel protection.</p>
+      <p>A <strong>physical coupling</strong> — light on a photodiode, a hand on a switch — is no cyber interface: a flow with medium <em>physical</em> gets no eavesdropping or encryption threats, its attacks (inject a stimulus, blind the sensor) appear at the sensor.</p>
+      <p>And a safety function is modelled as what it is: a <strong>barrier</strong>. A function asset that <em>mitigates</em> a hazard is a safety function; threat generation, EN 50742 and the report follow it.</p>
+      <div class="comp-links">
+        <a class="btn btn-primary" href="{{ '/app/threats.html' | relative_url }}#physical">Sensor and actuator threats</a>
+        <a class="btn btn-ghost" href="{{ '/app/hazard.html' | relative_url }}#barriers">Safety functions as barriers</a>
+      </div>
+    </div>
+    <div class="comp-diagram">
+      <svg viewBox="0 0 540 316" role="img" aria-labelledby="phys-diagram-title">
+        <title id="phys-diagram-title">Left, the DFD: the operator's hand reaches the light curtain sensor SE-1 over a physical coupling — no cyber threats on this flow, the stimulus injection appears at SE-1. SE-1 sends its signal over a field cable out of the enclosure to the safety PLC P-1. Right, the asset graph: the function asset SF-01 Safety stop mitigates the hazard HZ-1 Crushing (a green barrier with a bar end) and is implemented by the physical asset Light curtain; the robot arm contributes to the hazard.</title>
+        <defs>
+          <marker id="ph-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a4d8f"/></marker>
+          <marker id="ph-arrow-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a9d96"/></marker>
+          <marker id="ph-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ad4f34"/></marker>
+          <marker id="ph-bar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M5,0 L5,10" stroke="#2f7d6e" stroke-width="2.6"/></marker>
+        </defs>
+        <rect x="4" y="4" width="532" height="308" rx="6" fill="#ffffff" stroke="#565a55" stroke-width="1.2"/>
+        <text x="18" y="26" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="600" fill="#171b1f">DFD</text>
+        <text x="300" y="26" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="600" fill="#171b1f">Asset graph</text>
+        <line x1="284" y1="14" x2="284" y2="302" stroke="#d8d6cc" stroke-width="1"/>
+        <!-- operator (stick figure) -->
+        <g stroke="#565a55" stroke-width="1.6" fill="none">
+          <circle cx="40" cy="62" r="8" fill="#efeee8"/>
+          <line x1="40" y1="70" x2="40" y2="94"/><line x1="28" y1="78" x2="52" y2="78"/>
+          <line x1="40" y1="94" x2="30" y2="110"/><line x1="40" y1="94" x2="50" y2="110"/>
+        </g>
+        <text x="40" y="128" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#565a55">Operator</text>
+        <!-- enclosure -->
+        <rect x="96" y="44" width="182" height="96" rx="5" fill="#f6f5f0" stroke="#565a55" stroke-width="1.4" stroke-dasharray="3 3"/>
+        <text x="104" y="60" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#565a55">PB-1 Light curtain</text>
+        <rect x="134" y="74" width="84" height="40" rx="4" fill="#ffffff" stroke="#2a4d8f" stroke-width="1.6"/>
+        <text x="176" y="98" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#171b1f">SE-1</text>
+        <path d="M56 86 L132 92" fill="none" stroke="#9a9d96" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#ph-arrow-dim)"/>
+        <text x="18" y="176" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#9a9d96">DF-1 physical</text>
+        <text x="18" y="190" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#9a9d96">no cyber</text>
+        <text x="18" y="204" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#9a9d96">threats</text>
+        <text x="224" y="90" font-family="IBM Plex Mono, monospace" font-size="10" fill="#ad4f34">stimulus</text>
+        <text x="224" y="104" font-family="IBM Plex Mono, monospace" font-size="10" fill="#ad4f34">injection</text>
+        <!-- PLC -->
+        <circle cx="176" cy="238" r="40" fill="#efeee8" stroke="#2f7d6e" stroke-width="1.5"/>
+        <text x="176" y="235" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#171b1f">P-1</text>
+        <text x="176" y="251" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#565a55">Safety PLC</text>
+        <path d="M176 116 L176 196" fill="none" stroke="#2a4d8f" stroke-width="2.4" marker-end="url(#ph-arrow)"/>
+        <text x="184" y="168" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#2a4d8f">DF-2</text>
+        <text x="184" y="182" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#2a4d8f">field cable</text>
+        <!-- asset graph -->
+        <rect x="300" y="52" width="104" height="38" rx="4" fill="#efeee8" stroke="#565a55"/>
+        <text x="352" y="75" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#171b1f">Robot arm</text>
+        <rect x="300" y="196" width="104" height="44" rx="4" fill="#eaf4f1" stroke="#2f7d6e" stroke-width="1.6"/>
+        <text x="352" y="214" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#2f7d6e">SF-01</text>
+        <text x="352" y="230" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#171b1f">Safety stop</text>
+        <path d="M390 190 l8 3 v6 q0 7 -8 10 q-8 -3 -8 -10 v-6z" fill="#2f7d6e"/>
+        <rect x="300" y="262" width="104" height="34" rx="4" fill="#efeee8" stroke="#565a55"/>
+        <text x="352" y="283" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#171b1f">Light curtain</text>
+        <rect x="430" y="122" width="96" height="44" rx="4" fill="#fbeee9" stroke="#ad4f34" stroke-width="1.6"/>
+        <text x="478" y="140" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#ad4f34">HZ-1</text>
+        <text x="478" y="156" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#171b1f">Crushing</text>
+        <path d="M404 78 L476 120" fill="none" stroke="#ad4f34" stroke-width="1.6" marker-end="url(#ph-arrow-red)"/>
+        <text x="430" y="88" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#ad4f34">contributes_to</text>
+        <path d="M404 212 L474 170" fill="none" stroke="#2f7d6e" stroke-width="2.4" marker-end="url(#ph-bar)"/>
+        <text x="440" y="212" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#2f7d6e">mitigates</text>
+        <path d="M352 242 L352 260" fill="none" stroke="#2a4d8f" stroke-width="1.6" marker-end="url(#ph-arrow)"/>
+        <text x="360" y="255" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#2a4d8f">implemented_by</text>
+      </svg>
+    </div>
+  </div>
+  <div class="features">
+    <div class="feature"><div class="fnum">01</div><h3>Sensors and actuators</h3><p>Threats by stimulus domain and actuator class: a false echo, undetected blinding, a missing or dangerous safe state. Strong settings — signal authentication, diverse redundancy, a hardware interlock — show their measures as implemented.</p></div>
+    <div class="feature"><div class="fnum">02</div><h3>Out of the enclosure, into the chip</h3><p>A flow leaving a physical boundary is assumed to be a field cable unless its location says otherwise. Chips get side-channel and fault-injection threats by type, USB ports electrical overstress — from MITRE EMB3D.</p></div>
+    <div class="feature"><div class="fnum">03</div><h3>Safety functions as barriers</h3><p>A function asset that <em>mitigates</em> a hazard is a safety function, <em>implemented by</em> its devices. Its threats rank like it, the flows to it get the safety-signal threats, EN 50742 and the report name it by its SF-ID.</p></div>
+    <div class="feature"><div class="fnum">04</div><h3>Proposals that do not fit</h3><p>A proposed measure can be set <em>Not applicable</em> at the threat, with a reason. It stays dismissed on regeneration, is hidden in the risk dialog and is named in the audit trail.</p></div>
+  </div>
+</section>
+
+<section id="en50742">
+  <div class="sec-head"><span class="sec-tag">Since 0.20</span><h2 class="sec-title">EN 50742 for both roles: machine and component</h2></div>
+  <div class="comp-layout">
+    <div class="comp-lead">
+      <p>EN 50742 asks how far a cyber attack can reach a safety function. TARAflow covers both roles of a machine part: <strong>Approach A</strong> for the machine — a security-related safety level (SRSL) for every risk that can reach a safety function — and <strong>Approach B</strong> for a component — the IEC 62443-4-2 requirements of Table 4 for its safety functions.</p>
       <p>Which part of the model the standard is about is decided by the model as well. Mark a trust boundary as <strong>safety zone</strong>: every flow crossing its border and every interface such a flow passes is relevant. Without a zone, the interfaces and flows on a path to a safety function are. Everything else is rated as usual.</p>
       <div class="comp-links">
         <a class="btn btn-primary" href="{{ '/app/compliance.html' | relative_url }}#en50742">How EN 50742 works in TARAflow</a>
@@ -234,11 +313,11 @@ description: "TARAflow is a model-driven, relationship-based TARA tool for embed
   <div class="sec-head"><span class="sec-tag">Capabilities</span><h2 class="sec-title">What's in the current build</h2></div>
   <div class="features">
     <div class="feature"><div class="fnum">01</div><h3>Knowledge graph</h3><p>Asset-to-asset and asset-to-DFD relationships form a knowledge graph — and can include hazard items for full cause-and-effect chains. The asset graph shows it layer by layer, and relations can be modeled right there.</p></div>
-    <div class="feature"><div class="fnum">02</div><h3>Embedded &amp; leveled modeling</h3><p>Interface, Physical Boundary and Chip Boundary elements make physical attack surfaces explicit. Leveled DFDs decompose a multiprocess on its own page — one model, one threat register. A reused component comes in as an imported TARA.</p></div>
+    <div class="feature"><div class="fnum">02</div><h3>Embedded &amp; leveled modeling</h3><p>Interface, Physical Boundary, Chip Boundary, Sensor and Actuator elements make physical attack surfaces explicit; a physical coupling is no cyber interface. Leveled DFDs decompose a multiprocess on its own page — one model, one threat register. A reused component comes in as an imported TARA.</p></div>
     <div class="feature"><div class="fnum">03</div><h3>DFD-driven threat generation</h3><p>STRIDE threats proposed per element and per interaction, using context from the modeled system.</p></div>
     <div class="feature"><div class="fnum">04</div><h3>Closed-loop mitigation</h3><p>Catalog and project mitigations, tracked in Jira or Azure DevOps (GitHub, GitLab, OpenProject in preview), with before/after risk comparison. The DFD reports a mitigation marked done that the model contradicts — not every planned one.</p></div>
     <div class="feature"><div class="fnum">05</div><h3>Attack-path analysis</h3><p>Threat-anchored attack trees with feasibility and attack-potential evaluation. An AND gate is one attack path per combination of its steps.</p></div>
-    <div class="feature"><div class="fnum">06</div><h3>Security &amp; safety together</h3><p>A BowTie-based hazard workflow feeds physical-impact and safety-override rules into the same risk model.</p></div>
+    <div class="feature"><div class="fnum">06</div><h3>Security &amp; safety together</h3><p>A BowTie-based hazard workflow feeds the same risk model; a function asset that mitigates a hazard is a safety function — a barrier the threats, EN 50742 and the report follow.</p></div>
     <div class="feature"><div class="fnum">07</div><h3>Auditability</h3><p>Git-based history, signed commits, authorized-signer management and the Audit Verification Engine — which also checks that every imported component still matches its recorded snapshot. Every commit names every change of the file.</p></div>
     <div class="feature"><div class="fnum">08</div><h3>Headless reporting &amp; verification</h3><p>The same Markdown, AsciiDoc, HTML, PDF and StrictDoc output from <code>taraflow-report</code> in CI/CD, and <code>taraflow-verify</code> to check the audit trail — no desktop app required.</p></div>
   </div>
