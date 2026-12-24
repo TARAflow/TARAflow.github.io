@@ -1,0 +1,68 @@
+diff --git a/method.html b/method.html
+index 06f8c77..0472c5c 100644
+--- a/method.html
++++ b/method.html
+@@ -128,15 +128,18 @@ Data              <- lowest level, highest precision (atomic values)</div>
+       <tr><td class="tmono">depends_on</td><td class="tdim">System/Service/Process → *</td><td class="tdim">Availability dependency (DoS)</td></tr>
+       <tr><td class="tmono">required_by</td><td class="tdim">Data → Process/Function</td><td class="tdim">Input dependency (Tampering)</td></tr>
+       <tr><td class="tmono">contributes_to</td><td class="tdim">Data/Function/Process/System/Physical/Infrastructure → Hazard Item</td><td class="tdim">Contribution to a hazard (carries relevance)</td></tr>
++      <tr><td class="tmono">mitigates</td><td class="tdim">Function → Hazard Item</td><td class="tdim">Barrier: the function is a safety function (since 0.21)</td></tr>
+       <tr><td class="tmono">endangers</td><td class="tdim">Hazard Item → Human/Environment/Infrastructure</td><td class="tdim">Endangers a protection target (carries impact)</td></tr>
+       <tr><td class="tmono">affects_privacy</td><td class="tdim">Data/Process/Service → Human</td><td class="tdim">Privacy relevance</td></tr>
+       <tr><td class="tmono">configures</td><td class="tdim">Data → Process/Function/System</td><td class="tdim">Configuration dependency</td></tr>
+       <tr><td class="tmono">runs_on</td><td class="tdim">Process → System</td><td class="tdim">Execution context</td></tr>
+       <tr><td class="tmono">implements</td><td class="tdim">System/Process → Function</td><td class="tdim">Architecture assignment</td></tr>
++      <tr><td class="tmono">implemented_by</td><td class="tdim">Function → Physical</td><td class="tdim">The device of a function — light curtain, door switch, e-stop button (since 0.21)</td></tr>
++      <tr><td class="tmono">held_by</td><td class="tdim">Data → System</td><td class="tdim">The system that holds the data (since 0.21)</td></tr>
+       <tr><td class="tmono">hosted_on</td><td class="tdim">Process/System/Service → Infrastructure</td><td class="tdim">Physical embedding</td></tr>
+     </tbody>
+   </table>
+-  <p style="font-size:0.86rem; color:var(--ink-mute); margin:12px 0;"><code>contributes_to</code> and <code>endangers</code> belong to the Hazard Item (§07) and are edited in the Hazard tab, not as asset-to-asset links.</p>
++  <p style="font-size:0.86rem; color:var(--ink-mute); margin:12px 0;"><code>contributes_to</code>, <code>mitigates</code> and <code>endangers</code> belong to the Hazard Item (§07) — edited in the Hazard tab and in the asset graph, not as asset-to-asset links.</p>
+   <div class="notice-box">
+     <p><strong>Rule of thumb:</strong> <code>depends_on</code> = "if X fails, I fail too." <code>required_by</code> = "I need X as input to function." <code>consumed_by</code> = "X is transformed by me."</p>
+   </div>
+@@ -145,10 +148,12 @@ Data              <- lowest level, highest precision (atomic values)</div>
+ <section id="hazard-item">
+   <div class="sec-head"><span class="sec-tag">07</span><h2 class="sec-title">Hazard Item — the explicit hazard node</h2></div>
+   <p style="font-size:0.92rem; color:var(--ink-dim); margin-bottom:14px;">A Hazard Item is its own node type, on an orthogonal level alongside Physical, Process, Service, Human and Environment — but it is <strong>not an asset</strong>. An asset is something worth protecting; a Hazard Item is the hazard itself, the convergence point where one or more hazard-causing assets meet, and from which one or more protection targets are endangered.</p>
+-  <div class="code-block">Asset --contributes_to [relevance]--> Hazard Item --endangers [impact]--> Protection target</div>
++  <div class="code-block">Asset --contributes_to [relevance]--> Hazard Item --endangers [impact]--> Protection target
++Function --mitigates--| Hazard Item          (the barrier: a safety function)</div>
+   <ul class="bullet-list" style="margin:14px 0;">
+     <li><strong>contributes_to</strong> (Asset → Hazard Item) carries <code>relevance</code> (direct/indirect) — does this asset control or enable the physical action behind the hazard? A typical direct cause is an actuator — the robot arm, the valve, the drive</li>
+     <li><strong>endangers</strong> (Hazard Item → protection target) carries <code>impact</code> — what harm threatens the target?</li>
++    <li><strong>mitigates</strong> (Function → Hazard Item) — a function that stands in the way of the hazard is a <strong>safety function</strong>. It is not a cause: it takes the worst harm of the hazards it mitigates, and the assets serving it (its devices via <code>implemented_by</code>, its data, the system running it) are ranked like it. A cyber attack that defeats the barrier opens the path the hazard needs</li>
+   </ul>
+   <p style="font-size:0.9rem; color:var(--ink-dim); margin-bottom:10px;">The endangered target's type derives the impact dimension automatically:</p>
+   <table class="stride-table" style="margin-bottom:16px;">
+@@ -256,7 +261,7 @@ reversible_minor | _major    HIGH        MED+</div>
+     <thead><tr><th></th><th>Relevant</th><th>Consequence</th></tr></thead>
+     <tbody>
+       <tr><td class="tmono">Safety zone</td><td class="tdim">every flow crossing the border of a trust boundary marked as safety zone, and every interface such a flow passes</td><td class="tdim">the zone is the yellow, safety-related part of the machine</td></tr>
+-      <tr><td class="tmono">Without a zone</td><td class="tdim">the interfaces and flows on a path to a safety function (an asset with a physical impact)</td><td class="tdim">a one-way boundary ends the path</td></tr>
++      <tr><td class="tmono">Without a zone</td><td class="tdim">the interfaces and flows on a path to a safety function (a function asset that mitigates a hazard; until the release candidate an asset with a physical impact as fallback, with a warning)</td><td class="tdim">a one-way boundary ends the path</td></tr>
+       <tr><td class="tmono">Approach A</td><td class="tdim">risks on relevant interfaces and flows, and attack paths through them</td><td class="tdim">an SRSL from the attack potential and the severity; the others are rated as usual</td></tr>
+       <tr><td class="tmono">Approach B</td><td class="tdim">the component's safety functions</td><td class="tdim">a fixed requirement set (IEC 62443-4-2, Table 4); the risk stays R = L × I</td></tr>
+     </tbody>
+@@ -264,6 +269,20 @@ reversible_minor | _major    HIGH        MED+</div>
+   <p style="font-size:0.9rem; color:var(--ink-dim); margin:12px 0 8px;">The SRSL is <strong>separate</strong> from the residual risk R = L × I: exposure level, window of opportunity and attacker capability feed only the SRSL. A safety function counts as isolated — SRSL 0 — only when every interface on a path to it has exposure level 0. And accepting a cyber risk does not lift the security controls the SRSL mandates.</p>
+ </section>
+ 
++<section id="physical">
++  <div class="sec-head"><span class="sec-tag">13</span><h2 class="sec-title">Physical couplings are no cyber interface</h2></div>
++  <p style="font-size:0.9rem; color:var(--ink-dim); margin-bottom:12px;">Physical or cyber is a property of the single flow, not of the element. A sensor can be attacked both ways — on its readout over CAN as on its stimulus — and TARAflow keeps them apart:</p>
++  <table class="stride-table" style="margin-bottom:16px;">
++    <thead><tr><th>Where</th><th>Threats</th><th>Shown at</th></tr></thead>
++    <tbody>
++      <tr><td class="tmono">The element</td><td class="tdim">sensor threats by stimulus domain, actuator threats by actuator class, chip threats by chip type</td><td class="tdim">the element</td></tr>
++      <tr><td class="tmono">Cyber flows</td><td class="tdim">eavesdropping, manipulation, replay … as for every flow; a flow out of an enclosure is a field cable unless its location says otherwise</td><td class="tdim">the flow</td></tr>
++      <tr><td class="tmono">Physical coupling</td><td class="tdim">no message, no protocol — so no eavesdropping and no encryption; instead: inject a stimulus, blind the sensor, manipulate the measurand</td><td class="tdim">the sensor or actuator</td></tr>
++    </tbody>
++  </table>
++  <p style="font-size:0.9rem; color:var(--ink-dim);">An external entity reached only over physical couplings is the physical world and gets no spoofing or repudiation threats. Without the mark every flow stays logical, as before.</p>
++</section>
++
+ <div class="notice-box">
+   <p><strong>Source:</strong> this page summarizes <code>taraflow-asset-beziehungen.md</code> and <code>taraflow-asset-zu-asset-beziehungen.md</code> from the project's internal documentation. Both documents go substantially deeper (full relationship catalogs per asset-category pair, transitivity algebra, validation rules, and TypeScript interfaces) — this page covers the concepts needed to understand the model, not the full specification.</p>
+ </div>

@@ -1,0 +1,403 @@
+diff --git a/README.md b/README.md
+index c686e36..cccc3e6 100644
+--- a/README.md
++++ b/README.md
+@@ -42,7 +42,8 @@ TARAflow treats the assessment as a **connected graph** so that traceability is
+ 
+ - **Graph-based modeling** — assets, data flows and threats live in a connected graph; relationships are first-class.
+ - **Asset graph** — a view of the asset relationships across layers (data → function → system → infrastructure, plus process, service, physical, human and environment), with a focus view, search, and an edit mode to connect assets and relate DFD elements under the same rules as the rest of the tool.
+-- **Component TARAs** *(new in 0.19)* — analyse a reused component once and import its TARA into every machine that contains it, pinned to a commit of the component's repository. The machine rates impact, context factors and the window of opportunity; a component measure counts only while the assumptions of use it relies on are fulfilled; newer component states are checked and taken over as explicit updates.
++- **EN 50742 for machine and component** *(new in 0.20)* — Approach A gives every risk that can reach a safety function an SRSL; Approach B opens the IEC 62443-4-2 requirements of Table 4 for a component's safety functions. A trust boundary marked as safety zone decides which interfaces and flows the standard is about.
++- **Component TARAs** *(since 0.19)* — analyse a reused component once and import its TARA into every machine that contains it, pinned to a commit of the component's repository. The machine rates impact, context factors and the window of opportunity; a component measure counts only while the assumptions of use it relies on are fulfilled; newer component states are checked and taken over as explicit updates.
+ - **DFD-driven threat generation** — draw or import a data-flow diagram; STRIDE threats are proposed per element and per interaction.
+ - **Attack-tree threat modeling** — a third threat generator alongside per-element/per-interaction STRIDE: model attacker paths as trees, feasibility-rated per ISO 21434 Annex G or IEC 62443, synced into the risk register with full provenance.
+ - **Hazard identification (Bowtie)** — a dedicated safety-analysis workflow feeding physical impact and safety-override rules directly into the risk model.
+@@ -58,7 +59,7 @@ TARAflow treats the assessment as a **connected graph** so that traceability is
+ | IEC 62443 | Industrial automation &amp; control systems (OT/ICS) |
+ | ISO/SAE 21434 | Automotive cybersecurity engineering |
+ | EU Cyber Resilience Act (CRA) | Products with digital elements |
+-| EN 50742 | Attacker-potential / risk methodology |
++| EN 50742 | Machinery: security of safety functions — Approach A (machine) and B (component) |
+ | STRIDE | Threat categorization |
+ | CIANAAA | Protection-goal model (C/I/A + N/AuthN/AuthZ/Acc) |
+ 
+diff --git a/_includes/footer.html b/_includes/footer.html
+index dfe28ca..0f917d0 100644
+--- a/_includes/footer.html
++++ b/_includes/footer.html
+@@ -1,6 +1,6 @@
+ <footer style="border-top:1px solid var(--line); padding:32px 0 8px; margin-top:16px;">
+   <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; font-family:'IBM Plex Mono',monospace;">
+-    <span style="font-size:0.72rem; color:var(--ink-mute);">TARAflow v0.19.0-beta — model-driven TARA for embedded, automotive &amp; cyber-physical systems.</span>
++    <span style="font-size:0.72rem; color:var(--ink-mute);">TARAflow v0.20.0-beta — model-driven TARA for embedded, automotive &amp; cyber-physical systems.</span>
+     <a href="https://github.com/TARAflow/TARAflow" target="_blank" rel="noopener" style="font-size:0.76rem; color:var(--ink-dim); text-decoration:none;">github.com/TARAflow/TARAflow ↗</a>
+   </div>
+ </footer>
+diff --git a/app/audit.html b/app/audit.html
+index ff9fc0a..92da8ae 100644
+--- a/app/audit.html
++++ b/app/audit.html
+@@ -17,7 +17,9 @@ description: "The project's history lives in git: path-scoped, signed commits pe
+     <li>The audit repository is found from the project file's location — the repository root may be a parent folder, several projects can share one repository</li>
+     <li>The commit dialog shows the changes phase by phase, lets you pick the branch and the round — Initial Assessment, Detail Review, Refinement, Final Decision, Verification or your own — and can push</li>
+     <li>A commit stages only the project's own files; its message is <code>[TARA] &lt;round&gt; — &lt;file&gt;</code> with the trailers Affected-Phases, Batch-Size, Author, Date and Project-File — with several TARA files in one repository each commit says which one it is for; changes to the signer manifest are <code>audit:</code> commits</li>
+-    <li>A file that differs from HEAD without a change the diff lists is still committable, named for what it is: <em>Derived values</em> only when every changed place is one, otherwise <em>Changes the audit diff does not list</em> — with the places in the commit message</li>
++    <li>Every change of the file is named: a threat's relevance, workflow and threat actor and a risk's treatment, justifications and chosen verifications are lines of the threat or risk itself (<em>Relevance: unrated → relevant</em>); every other change is listed under <em>Changes the audit diff does not list</em> by record as you know it (<code>threats.perElement[DB-E-1].causeDescription</code>), sorted, at most 20 per commit and the rest counted</li>
++    <li>Values the app computes, the layout, the method a tab shows and the report settings stay out — a commit with nothing else is named <em>Derived values</em>; a token, a password or a personal value (author, tracker account, local key paths) is never shown</li>
++    <li>The diff compares the threats of both methods and notices a measure replaced by another of the same status</li>
+     <li>The project file is written in one canonical form, so a save without a change leaves git clean and every diff shows only what changed</li>
+     <li>The audit configuration (General, Authentication, Rounds, Signing, Protection) is pre-filled from the repository's git config — remote, author, signing key</li>
+   </ul>
+diff --git a/app/compliance.html b/app/compliance.html
+index 3daf3d7..7ebf4e7 100644
+--- a/app/compliance.html
++++ b/app/compliance.html
+@@ -2,20 +2,20 @@
+ layout: default
+ section: app
+ title: "TARAflow — App — Compliance"
+-description: "Requirement matrices derived from the TARA you already have — IEC 62443-4-2 (classic or CRA edition) and EN 50742 Approach A."
++description: "Requirement matrices derived from the TARA you already have — IEC 62443-4-2 (classic or CRA edition) and EN 50742 Approach A and B."
+ ---
+ 
+ <div class="page-head">
+   <div class="eyebrow">App / 09</div>
+   <h1>Compliance</h1>
+-  <p>The requirement matrices of your component — IEC 62443-4-2 in the classic edition (2019) or the CRA edition EN IEC 62443-4-2, and EN 50742 Approach A — derived from the DFD, the risk treatment and the project data you already have. Rows are checked, not ticked.</p>
++  <p>The requirement matrices of your component — IEC 62443-4-2 in the classic edition (2019) or the CRA edition EN IEC 62443-4-2, and EN 50742 Approach A (machine) and B (component) — derived from the DFD, the risk treatment and the project data you already have. Rows are checked, not ticked.</p>
+ </div>
+ 
+ <section>
+   <div class="sec-head"><span class="sec-tag">01</span><h2 class="sec-title">Choosing the Matrix</h2></div>
+   <ul class="bullet-list">
+     <li>The tag decides: <code>IEC 62443</code> for the classic edition with its device categories, <code>EN IEC 62443 (CRA)</code> for the CRA edition (draft prAA:2026, marked as draft)</li>
+-    <li>With both tags the two editions appear side by side as sub-tabs; the EN 50742 A tag adds a sub-tab of its own</li>
++    <li>With both tags the two editions appear side by side as sub-tabs; the EN 50742 A or B tag adds a sub-tab of its own (B brings the IEC 62443 tag along)</li>
+     <li>One statement per requirement holds in both editions — switching between the classic and the CRA tag keeps your statements</li>
+   </ul>
+ </section>
+@@ -65,16 +65,41 @@ description: "Requirement matrices derived from the TARA you already have — IE
+   </ul>
+ </section>
+ 
++<section id="en50742">
++  <div class="sec-head"><span class="sec-tag">06</span><h2 class="sec-title">EN 50742: What the Standard Is About</h2></div>
++  <ul class="bullet-list">
++    <li>EN 50742 is about the interfaces to the safety functions and the data flows crossing them. Mark a trust boundary as <em>Safety zone (EN 50742)</em> (next to its type): every flow crossing its border and every interface such a flow passes is relevant</li>
++    <li>Without a zone, the interfaces and flows on a path to a safety function are relevant; a one-way boundary (data diode) ends the path. Imported components are judged by the elements the import put into the machine</li>
++    <li>The matrix covers the relevant interfaces and flows and the elements they reach directly — the chip next to its title names the safety zone. Without a zone or a linked safety function the model rows stay <em>unknown</em></li>
++    <li>In the DFD, exposure levels appear as small text at boundaries and interfaces and the safety zone as a yellow dashed frame — drawn by the app, never stored; a project setting turns the texts on or off</li>
++  </ul>
++</section>
++
+ <section>
+-  <div class="sec-head"><span class="sec-tag">06</span><h2 class="sec-title">EN 50742 Approach A</h2></div>
++  <div class="sec-head"><span class="sec-tag">07</span><h2 class="sec-title">EN 50742 Approach A — the Machine</h2></div>
+   <ul class="bullet-list">
+-    <li>With the EN 50742 A tag the Compliance tab shows the 23 baseline requirements next to the IEC 62443 editions</li>
+-    <li>Checked against the model, the risks (SRSL, mandated §7.4.3 controls) and the project data — hazards, safety functions, window of opportunity, system definition</li>
+-    <li>The header shows the highest SRSL per safety function and the interfaces on the path to it, derived from the DFD; a one-way boundary (data diode) ends the path</li>
+-    <li>The report has its own part in the requirement matrix chapter</li>
++    <li>With the EN 50742 A tag the Compliance tab shows the baseline requirements next to the IEC 62443 editions, checked against the model, the risks and the project data — hazards, safety functions, window of opportunity, system definition</li>
++    <li>Only the relevant risks get exposure level, attacker capability and window of opportunity and an SRSL; the others are rated as usual, and the risk dialog says why. Attack-path risks are relevant through the steps that name a relevant interface or flow</li>
++    <li>SRSL 0 only for an isolated safety function — every interface on a path to it has EL0; otherwise its risks get at least SRSL 1</li>
++    <li>Accepting a risk or setting it to <em>won't</em> lifts no SRSL control — such a risk stays open and stays in the SRSL chapter of the report. A threat that does not apply is dismissed at the threat as <em>not relevant</em>, on a relevant interface with a note</li>
++    <li>The header shows the highest SRSL per safety function and the interfaces on the path to it</li>
++    <li>Audit records (7.3.4): the data store field <em>Audit records kept</em>; a store that keeps the audit logs at least 5 years meets the row also outside the scope, as a supporting measure</li>
+   </ul>
+ </section>
+ 
++<section>
++  <div class="sec-head"><span class="sec-tag">08</span><h2 class="sec-title">EN 50742 Approach B — the Component</h2></div>
++  <ul class="bullet-list">
++    <li>The tag <em>EN 50742 B</em> (prEN 50742:2025, component role) opens the IEC 62443-4-2:2019 requirements of Table 4 for the component's safety functions at a fixed SL-T — FR1–FR3 and FR7: 2, FR5 and FR6: 1</li>
++    <li>Variants Table 4 does not name are shown as recommended, not counted; the EN 50742 clauses of Clauses 4, 6, 8 and 9 and the system role as a statement complete it</li>
++    <li>The IEC 62443 matrix and the B matrix share their statements</li>
++    <li>The risks keep the standard factors: R = L × I is the cyber risk, the safety side of B is the fixed requirement set</li>
++  </ul>
++  <div class="notice-box">
++    <p><strong>Examples:</strong> <em>EN50742-A-SafetyZone</em> and <em>EN50742-B-SafetyZone</em> in <a href="https://github.com/TARAflow/TARAflow_Examples" target="_blank" rel="noopener">TARAflow_Examples</a>. The report has its own part per approach in the requirement matrix chapter.</p>
++  </div>
++</section>
++
+ <div class="foot-nav">
+   <a href="{{ '/app/documentation.html' | relative_url }}">← Documentation</a>
+   <a href="{{ '/app/audit.html' | relative_url }}">Next: Audit Trail →</a>
+diff --git a/app/components.html b/app/components.html
+index f10b0af..d2a4dcc 100644
+--- a/app/components.html
++++ b/app/components.html
+@@ -6,7 +6,7 @@ description: "Analyse a reused component once and import its TARA into every mac
+ ---
+ 
+ <div class="page-head">
+-  <div class="eyebrow">App / 03b · new in 0.19</div>
++  <div class="eyebrow">App / 03b · since 0.19</div>
+   <h1>Component TARAs</h1>
+   <p>Analyse a reused component once — a sensor, a controller, a supplier's module — and import its TARA into every machine that contains it. The import is pinned to a commit of the component's repository; the machine decides only what depends on the machine.</p>
+ </div>
+@@ -38,6 +38,8 @@ description: "Analyse a reused component once and import its TARA into every mac
+     <li>Each instance gets a prefix before the component's ids — <code>SD1</code>, <code>SD2</code> — so <code>SD1:P-1</code> and <code>SD2:P-1</code> stay apart in threats, risks and the report</li>
+     <li>Identical units in the same place, with the same connections, are one instance with a <em>quantity</em> — one analysis for all of them</li>
+     <li>Another place or other connections: a further instance with its own child page and its own ratings</li>
++    <li><em>Change prefix…</em> (multiprocess tab <em>Component</em>, or Overview → Components): every id of the instance follows, your decisions on it stay; the import proposes no prefix the component uses inside</li>
++    <li>The instance's boundaries carry the prefix too — <em>[SD1:CASE]</em>, <em>[C1:SD1:CASE]</em> for a nested import</li>
+     <li><em>Copy ratings from another instance…</em> takes over factors, relevance overrides, window of opportunity, assumption status and impact once; afterwards both instances are independent</li>
+   </ul>
+ </section>
+@@ -69,6 +71,7 @@ description: "Analyse a reused component once and import its TARA into every mac
+     <li><em>Follow branch …</em> when the checked-out branch of the component has a newer state than the branch the import follows</li>
+     <li><em>Update…</em> shows what changed, which of your decisions are affected, new external entities to map and threats or attack paths to pair with their predecessors — and says so when no decision is affected</li>
+     <li>Decisions that no longer fit are listed for review; nothing is taken over silently</li>
++    <li>An instance inserted by an older TARAflow is named by <em>Check</em> and offered <em>Refresh stored state…</em> — also when the component is unchanged</li>
+     <li><em>Discard update</em> goes back to the state before it until you save; a committed update is undone with git</li>
+   </ul>
+ </section>
+diff --git a/app/dfd.html b/app/dfd.html
+index edeccad..99b27c1 100644
+--- a/app/dfd.html
++++ b/app/dfd.html
+@@ -19,7 +19,7 @@ description: "TARAflow uses draw.io as its DFD editor. Import or draw your data-
+     <div class="card"><div class="tag-label">DataStore [DS-xx]</div><h3>DataStore</h3><p>Storage. Properties: technology (database, filesystem, cloud, cache, queue, flash, eeprom, nvram, shared_memory, mmio_register …), stored data and classification, encryption at rest, access control and access model, integrity protection, backup, deletion policy, safety-relevant data.</p></div>
+     <div class="card"><div class="tag-label">DataFlow [DF-xx]</div><h3>DataFlow</h3><p>Communication channel. Properties: protocol, medium (logical / physical), location (on_chip, on_board, in_enclosure, field_cable, local or enterprise network, wireless, internet, in_process), encryption in transit, integrity protection, endpoint authentication, exposure level, access mode, data minimisation, safety function.</p></div>
+     <div class="card"><div class="tag-label">ExternalEntity [EE-xx]</div><h3>ExternalEntity</h3><p>Actor outside the system boundary — and the physical environment a sensor measures or an actuator acts on. Properties: entityType (user and admin roles, operator, maintenance, remote service, SCADA / HMI, gateway, controller, engineering workstation, debugger …), trustLevel, authenticationMethod.</p></div>
+-    <div class="card"><div class="tag-label">TrustBoundary [TB-xx]</div><h3>TrustBoundary</h3><p>Logical security zone boundary. Threats are generated at crossing points. Several traffic policies — default deny, island mode, fail close — as IEC 62443 counts them separately.</p></div>
++    <div class="card"><div class="tag-label">TrustBoundary [TB-xx]</div><h3>TrustBoundary</h3><p>Logical security zone boundary. Threats are generated at crossing points. Several traffic policies — default deny, island mode, fail close — as IEC 62443 counts them separately. Can be marked as <em>Safety zone (EN 50742)</em>.</p></div>
+     <div class="card"><div class="tag-label">PhysicalBoundary [PB-xx]</div><h3>PhysicalBoundary</h3><p>Physical enclosure boundary. Properties: boundary type, physical exposure level, mobility, accessibility, tamper protection, physical access control, monitoring, debug interface and removable media accessible, tool required for access.</p></div>
+     <div class="card"><div class="tag-label">ChipBoundary [CB-xx]</div><h3>ChipBoundary</h3><p>Hardware security boundary. Properties: chip type (MCU, SoM, FPGA, secure element, HSM, DSP), debug interface present / locked, secure boot, firmware protection, bitstream encryption, tamper protection, supply-chain trust, authenticator storage, crypto standard.</p></div>
+     <div class="card"><div class="tag-label">Sensor [SE-xx]</div><h3>Sensor</h3><p>Transducer physical → cyber, only the conversion itself. Physical side: a data flow with medium physical from an ExternalEntity; cyber side: to a Process or Interface. Properties: measurand, transduction principle, stimulus domain, sensing exposure, signal authentication, plausibility check, redundancy, loss detection, safety relevance.</p></div>
+@@ -38,6 +38,7 @@ description: "TARAflow uses draw.io as its DFD editor. Import or draw your data-
+     <li>The DFD findings list a channel an element offers that none of its flows uses (an open service without a visible purpose) and an element with a flow over a network or fieldbus but no channel chosen — unset is unknown, <em>None</em> is a choice; on-board chip buses are not asked</li>
+     <li><em>Update package encrypted</em> (no / per device type / per device) and <em>key / certificate renewal</em> (not possible · encrypted update · secure channel · on site · unencrypted) as fields; the DFD warns about keys renewed in plain, over a channel the element does not offer, or in an update that is not encrypted</li>
+     <li><em>Exposed to Internet</em> is context, not a control — it sits in the element's context, on processes as on multiprocesses</li>
++    <li><strong>EN 50742 projects:</strong> exposure levels as a small text at boundaries and interfaces, the safety zone as a yellow dashed frame — drawn by the app, never stored, so opening a project changes nothing; the page images and the report show them. A project setting turns the texts on or off. Data stores holding audit logs get the field <em>Audit records kept</em></li>
+     <li><strong>Black-box multiprocess:</strong> a multiprocess without a child page — a PLC drawn as a box, a supplier's module — gets seven <em>Inside</em> fields for the processes and data it contains, in the tab of their topic</li>
+   </ul>
+ </section>
+diff --git a/app/index.html b/app/index.html
+index 0f1cf49..9277124 100644
+--- a/app/index.html
++++ b/app/index.html
+@@ -17,13 +17,13 @@ description: "Step-by-step guide to each module — from project setup through D
+     <a class="module" href="{{ '/app/overview.html' | relative_url }}"><div class="module-num">01</div><h3>Overview &amp; Setup</h3><p>Project data, tags that select method and matrices, item / system definition, methodology and sources.</p></a>
+     <a class="module" href="{{ '/app/hazard.html' | relative_url }}"><div class="module-num">02</div><h3>Hazard Identification</h3><p>Optional safety analysis: Bowtie modeling, cyber-reachability triage, import from existing safety records.</p></a>
+     <a class="module" href="{{ '/app/dfd.html' | relative_url }}"><div class="module-num">03</div><h3>DFD Modeling</h3><p>Draw.io integration, element types, Trust Boundaries, PhysicalBoundary, ChipBoundary.</p></a>
+-    <a class="module" href="{{ '/app/components.html' | relative_url }}"><div class="module-num">03b · new in 0.19</div><h3>Component TARAs</h3><p>Analyse a reused component once, import its TARA into every machine — pinned to a commit, rated in the machine's context, checked for newer states.</p></a>
++    <a class="module" href="{{ '/app/components.html' | relative_url }}"><div class="module-num">03b · since 0.19</div><h3>Component TARAs</h3><p>Analyse a reused component once, import its TARA into every machine — pinned to a commit, rated in the machine's context, checked for newer states.</p></a>
+     <a class="module" href="{{ '/app/assets.html' | relative_url }}"><div class="module-num">04</div><h3>Assets</h3><p>Asset inventory, CIANAAA goals, impact factors, element-to-asset relationships.</p></a>
+     <a class="module" href="{{ '/app/threats.html' | relative_url }}"><div class="module-num">05</div><h3>Threats</h3><p>STRIDE generation, per-element and per-interaction, manual threats, review workflow.</p></a>
+     <a class="module" href="{{ '/app/attacktree.html' | relative_url }}"><div class="module-num">06</div><h3>Attack Tree</h3><p>Attack-path threat modeling, feasibility per ISO 21434 Annex G or IEC 62443, synced into risk.</p></a>
+     <a class="module" href="{{ '/app/risks.html' | relative_url }}"><div class="module-num">07</div><h3>Risk Assessment</h3><p>Likelihood scoring, risk matrix, MoSCoW prioritization, before/after comparison.</p></a>
+     <a class="module" href="{{ '/app/documentation.html' | relative_url }}"><div class="module-num">08</div><h3>Documentation</h3><p>Export to PDF, HTML, AsciiDoc, Markdown, StrictDoc — full traceability included, headless CLI available.</p></a>
+-    <a class="module" href="{{ '/app/compliance.html' | relative_url }}"><div class="module-num">09</div><h3>Compliance</h3><p>Requirement matrices derived from the model — IEC 62443-4-2 (classic or CRA edition) and EN 50742 Approach A — with SL-T, SL-C and a to-do list.</p></a>
++    <a class="module" href="{{ '/app/compliance.html' | relative_url }}"><div class="module-num">09 · EN 50742 B new in 0.20</div><h3>Compliance</h3><p>Requirement matrices derived from the model — IEC 62443-4-2 (classic or CRA edition) and EN 50742 Approach A and B, with the safety zone deciding what the standard is about — with SL-T, SL-C and a to-do list.</p></a>
+     <a class="module" href="{{ '/app/audit.html' | relative_url }}"><div class="module-num">10</div><h3>Audit Trail</h3><p>Git-based history with signed commits, signer manifest, TARA verification and the Audit Verification Engine.</p></a>
+     <a class="module" href="{{ '/app/integration.html' | relative_url }}"><div class="module-num">11</div><h3>Integrations</h3><p>Jira, Azure DevOps, GitHub, GitLab, OpenProject — mitigation tickets and status sync.</p></a>
+   </div>
+diff --git a/app/integration.html b/app/integration.html
+index db73163..f2ae9ad 100644
+--- a/app/integration.html
++++ b/app/integration.html
+@@ -31,7 +31,8 @@ description: "Create and link mitigation tickets in Jira, Azure DevOps, GitHub,
+     <li>Ticket states sync when the Risk tab opens or on <em>Sync ticket status</em></li>
+     <li>The mitigation status follows its ticket in both directions; a ticket closed as <em>won't fix</em> marks the mitigation rejected with the ticket as reason</li>
+     <li>The token stays in the OS keychain, bound to the tracker's address — a project file can never point it elsewhere</li>
+-    <li>Your account is not written into the project file — every team member uses their own</li>
++    <li>Tracker and address are project settings — saved as you change them and named in the audit; your account and the token stay on your machine, every team member uses their own</li>
++    <li><em>Disconnect</em> ends the connection on this machine and keeps tracker, address, project and ticket mapping; changing them while connected asks first</li>
+   </ul>
+ </section>
+ 
+diff --git a/app/overview.html b/app/overview.html
+index 2917d11..7a6b337 100644
+--- a/app/overview.html
++++ b/app/overview.html
+@@ -57,8 +57,9 @@ description: "Create a project, describe it and tag it. The tags select the meth
+ <section>
+   <div class="sec-head"><span class="sec-tag">05</span><h2 class="sec-title">Methodology and Sources</h2></div>
+   <ul class="bullet-list">
+-    <li>Overview → <em>Methodology</em>: the method the project applies, read-only and derived from the configuration, with the report's wording; scales, matrix and acceptance criteria are edited in the Risk tab's configuration</li>
+-    <li>Project settings: strict validation, auto save and its interval</li>
++    <li>Overview → <em>Methodology</em>: the method the project applies — e.g. <em>ETSI TVRA + EN 50742 Approach A</em> — read-only and derived from the configuration, with the report's wording and the threat catalogue version; scales, matrix and acceptance criteria are edited in the Risk tab's configuration</li>
++    <li>Project settings: strict validation, auto save and its interval, and whether the DFD shows exposure levels (by default on in EN 50742 projects)</li>
++    <li>A tag change that switches off risk factors asks first, naming the factors and the number of ratings it deletes</li>
+     <li>Overview → <em>Sources</em>: the repository and release the TARA was performed against — URL and a branch, release branch, tag or commit; <em>Resolve</em> checks it with <code>git ls-remote</code> after asking once per host, says why it failed (no such repository, no access, no network, no answer) and never waits on a password prompt</li>
+     <li>Repository URLs are stored without credentials; a URL with a token in it is flagged — remove it and revoke the token, since it stays in the git history</li>
+   </ul>
+diff --git a/app/risks.html b/app/risks.html
+index 3398cd8..e78dc9f 100644
+--- a/app/risks.html
++++ b/app/risks.html
+@@ -20,7 +20,7 @@ description: "Score likelihood per threat, compute Risk = Impact × Likelihood,
+         <li><strong>Standard</strong> — skill level, motive, opportunity, ease of exploit, weighted mean</li>
+         <li><strong>ISO/SAE 21434</strong> — attack potential per ISO/IEC 18045: elapsed time, expertise, knowledge, window of opportunity, equipment</li>
+         <li><strong>ETSI TVRA</strong> — TS 102 165-1: time, expertise, knowledge, opportunity, equipment, intensity</li>
+-        <li><strong>EN 50742 A</strong> — attack potential AP = (EL × WoO) + AC: exposure level and attacker capability per risk, window of opportunity once for the project</li>
++        <li><strong>EN 50742 A</strong> — attack potential AP = (EL × WoO) + AC: exposure level and attacker capability per relevant risk, window of opportunity once for the project; risks outside the safety zone are rated with the base method</li>
+       </ul>
+     </li>
+     <li>Risk = Impact × Likelihood on a configurable 3-, 4- or 5-level matrix</li>
+@@ -47,7 +47,9 @@ description: "Score likelihood per threat, compute Risk = Impact × Likelihood,
+     <li>ISO/SAE 21434: the attack paths of one tree form a threat scenario — its value and residual are the highest of its paths; treatment options Avoid / Reduce / Share / Retain (15.9); a review list names Retain at a value of 4 or more and Reduce at value 1 — nothing changes automatically</li>
+     <li>Before/after toggle: compare risk score before and after proposed mitigations</li>
+     <li>Treatment options Eliminate / Reduce / Accept / Transfer / Share</li>
+-    <li>Won't risks are listed in their own table with their justification; a missing justification is flagged</li>
++    <li>Won't risks are listed in their own table with their justification (and their SRSL in EN 50742 A); a missing justification is flagged</li>
++    <li>EN 50742 A: a column <em>Safety</em> and the filter <em>Only safety-relevant</em>; accepting a risk or setting it to <em>won't</em> lifts no SRSL control</li>
++    <li>The status chip of the Risks tab names why risks are still open, and which</li>
+     <li>Risk register exportable to documentation and ticket systems</li>
+   </ul>
+ </section>
+@@ -55,6 +57,7 @@ description: "Score likelihood per threat, compute Risk = Impact × Likelihood,
+ <section>
+   <div class="sec-head"><span class="sec-tag">04</span><h2 class="sec-title">Risk Dialog</h2></div>
+   <ul class="bullet-list">
++    <li>The title names the threat's element or flow, with an ⓘ that shows what the DFD knows about it</li>
+     <li>Feasibility | Impact | Risk, each with where it comes from — attack-tree path and attack potential, damage scenario</li>
+     <li>The residual is rated with the five attack-potential factors, listed least likely first</li>
+     <li>A findings panel lists the risk findings; a click opens the risk dialog on the tab where the finding is fixed</li>
+diff --git a/app/threats.html b/app/threats.html
+index 49749b3..2069cc1 100644
+--- a/app/threats.html
++++ b/app/threats.html
+@@ -44,7 +44,7 @@ description: "TARAflow generates STRIDE threats automatically from your DFD. Eve
+   <div class="sec-head"><span class="sec-tag">03</span><h2 class="sec-title">Review Workflow</h2></div>
+   <div class="workflow-steps">
+     <div class="wstep"><div class="wstep-left"><div class="wnum">1</div><div class="wline"></div></div><div class="wstep-right"><h4>Generate</h4><p>Click "Generate Threats" to run the generator for all DFD elements. TARAflow creates one threat per applicable STRIDE category per element, filtered by element type, technology, and protocol properties — and only for categories that violate an active security goal of the linked assets.</p></div></div>
+-    <div class="wstep"><div class="wstep-left"><div class="wnum">2</div><div class="wline"></div></div><div class="wstep-right"><h4>Review &amp; Prioritize</h4><p>Each generated threat has a description, cause, attack scenario, and proposed mitigations pre-filled from the catalog. Rate each threat relevant, not relevant or uncertain — only relevant and not relevant count as rated; <em>uncertain</em> keeps the phase open. In ISO/SAE 21434 projects the relevance follows the asset relation unless you override it. A threat is open, then reviewed, and closed once its treatment is decided in the Risk tab.</p></div></div>
++    <div class="wstep"><div class="wstep-left"><div class="wnum">2</div><div class="wline"></div></div><div class="wstep-right"><h4>Review &amp; Prioritize</h4><p>Each generated threat has a description, cause, attack scenario, and proposed mitigations pre-filled from the catalog. Rate each threat relevant, not relevant or uncertain — the ⓘ next to its element or flow shows what the DFD knows about it (properties, boundaries, flows, linked assets) without switching tabs. Only relevant and not relevant count as rated; <em>uncertain</em> keeps the phase open. In ISO/SAE 21434 projects the relevance follows the asset relation unless you override it. A threat is open, then reviewed, and closed once its treatment is decided in the Risk tab.</p></div></div>
+     <div class="wstep"><div class="wstep-left"><div class="wnum">3</div><div class="wline"></div></div><div class="wstep-right"><h4>Link Assets</h4><p>Threats are automatically linked to the assets on the source DFD element. Verify the asset links and adjust if needed — asset CIANAAA goals determine which STRIDE categories were generated.</p></div></div>
+     <div class="wstep"><div class="wstep-left"><div class="wnum">4</div><div class="wline"></div></div><div class="wstep-right"><h4>Assign Mitigations</h4><p>Each threat comes with catalog mitigations pre-proposed. Mitigations already reflected in DFD element properties are marked as already implemented. Add, remove, or replace mitigations as needed.</p></div></div>
+     <div class="wstep"><div class="wstep-left"><div class="wnum">5</div></div><div class="wstep-right"><h4>Sync after DFD changes</h4><p>When the DFD changes — new elements, renamed components, moved boundaries — TARAflow detects which threats are orphaned or missing and offers a one-click sync. Manual threat assignments are preserved. Before regenerating, a reconciliation lists new, unchanged, changed and obsolete threats; a threat whose references changed keeps its rating and is flagged for review. When generation rules or security goals change, threats the current rules no longer produce are listed for review — keep (marked as retained) or remove; nothing is dropped silently.</p></div></div>
+@@ -57,6 +57,9 @@ description: "TARAflow generates STRIDE threats automatically from your DFD. Eve
+     <li>A findings panel lists every threat that is not decided, has no description, lost its element or is to review — a click opens exactly that threat</li>
+     <li>A dot on a STRIDE method shows when its threats no longer match the DFD (orange) or a regeneration would change them (blue)</li>
+     <li>Threats of an imported component appear in their own section, read-only — the component TARA decides text, STRIDE and relevance; on a flow across the component's boundary you can override the relevance for this machine, with a rationale (<a href="{{ '/app/components.html' | relative_url }}">Component TARAs</a>)</li>
++    <li>Each generation records the version of the threat catalogue per method; a newer catalogue is named in the Threats tab, with the regeneration and its preview one click away</li>
++    <li>Threats the current rules no longer produce are listed with their text — keep or remove</li>
++    <li>EN 50742: a threat dismissed as <em>not relevant</em> on a relevant interface needs a note — without one it is listed as a warning</li>
+     <li>Deleting a threat asks first and says what goes with it</li>
+     <li>Flows between two external entities are out of scope; a regeneration lists existing threats on such flows as obsolete</li>
+   </ul>
+diff --git a/index.html b/index.html
+index e0e9f26..49f4458 100644
+--- a/index.html
++++ b/index.html
+@@ -69,7 +69,7 @@ description: "TARAflow is a model-driven, relationship-based TARA tool for embed
+ <main class="hero">
+   <div class="hero-layout">
+     <div>
+-      <a class="new-badge" href="#components"><span class="nb-tag">New in 0.19</span>Component TARAs: analyse once, use in every machine →</a>
++      <a class="new-badge" href="#en50742"><span class="nb-tag">New in 0.20</span>EN 50742 for both roles: machine and component →</a>
+       <div class="eyebrow">Threat Analysis &amp; Risk Assessment</div>
+       <h1>A knowledge-graph-driven TARA workflow for connected and embedded systems.</h1>
+       <p class="sub">TARAflow builds a knowledge graph from your DFD, its assets and the relationships between them. Hazard items can sit inside the same relationship chains, giving you a traceable cause-and-effect path from a hazard, through threats and risks, to mitigation.</p>
+@@ -118,8 +118,63 @@ description: "TARAflow is a model-driven, relationship-based TARA tool for embed
+   </div>
+ </section>
+ 
++<section id="en50742">
++  <div class="sec-head"><span class="sec-tag">New in 0.20</span><h2 class="sec-title">EN 50742 for both roles: machine and component</h2></div>
++  <div class="comp-layout">
++    <div class="comp-lead">
++      <p>EN 50742 asks how far a cyber attack can reach a safety function. TARAflow 0.20 covers both roles of a machine part: <strong>Approach A</strong> for the machine — a security-related safety level (SRSL) for every risk that can reach a safety function — and <strong>Approach B</strong> for a component — the IEC 62443-4-2 requirements of Table 4 for its safety functions.</p>
++      <p>Which part of the model the standard is about is decided by the model as well. Mark a trust boundary as <strong>safety zone</strong>: every flow crossing its border and every interface such a flow passes is relevant. Without a zone, the interfaces and flows on a path to a safety function are. Everything else is rated as usual.</p>
++      <div class="comp-links">
++        <a class="btn btn-primary" href="{{ '/app/compliance.html' | relative_url }}#en50742">How EN 50742 works in TARAflow</a>
++      </div>
++    </div>
++    <div class="comp-diagram">
++      <svg viewBox="0 0 540 316" role="img" aria-labelledby="en50742-diagram-title">
++        <title id="en50742-diagram-title">A machine with a safety zone: the controller P-1 and its configuration store DS-1 lie inside the yellow, dashed safety zone. The service laptop's flow enters the zone through the USB interface IF-1 with exposure level EL2 — this flow and interface are relevant for EN 50742. The HMI's flow to the logger outside the zone and the flow inside the zone are not.</title>
++        <defs>
++          <marker id="en-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a4d8f"/></marker>
++          <marker id="en-arrow-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a9d96"/></marker>
++        </defs>
++        <rect x="4" y="4" width="532" height="308" rx="6" fill="#ffffff" stroke="#565a55" stroke-width="1.2"/>
++        <text x="18" y="26" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="600" fill="#171b1f">Machine</text>
++        <rect x="262" y="40" width="258" height="250" rx="6" fill="#fbf3dc" stroke="#d29b1f" stroke-width="2" stroke-dasharray="8 5"/>
++        <text x="276" y="62" font-family="IBM Plex Mono, monospace" font-size="12" fill="#9a6d10">Safety zone (EN 50742)</text>
++        <rect x="18" y="104" width="128" height="46" rx="4" fill="#efeee8" stroke="#565a55"/>
++        <text x="82" y="132" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" fill="#171b1f">Service laptop</text>
++        <rect x="244" y="110" width="36" height="34" rx="3" fill="#ffffff" stroke="#2a4d8f" stroke-width="1.6"/>
++        <text x="262" y="132" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#2a4d8f">IF-1</text>
++        <text x="262" y="102" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#ad4f34">EL2</text>
++        <path d="M146 127 L242 127" fill="none" stroke="#2a4d8f" stroke-width="2.4" marker-end="url(#en-arrow)"/>
++        <path d="M280 127 L338 127" fill="none" stroke="#2a4d8f" stroke-width="2.4" marker-end="url(#en-arrow)"/>
++        <text x="156" y="118" font-family="IBM Plex Mono, monospace" font-size="11" fill="#2a4d8f">DF-3</text>
++        <text x="156" y="146" font-family="IBM Plex Mono, monospace" font-size="11" fill="#2a4d8f">relevant</text>
++        <circle cx="384" cy="127" r="44" fill="#efeee8" stroke="#2f7d6e" stroke-width="1.5"/>
++        <text x="384" y="124" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#171b1f">P-1</text>
++        <text x="384" y="141" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#565a55">Controller</text>
++        <path d="M384 171 L384 222" fill="none" stroke="#9a9d96" stroke-width="1.5" marker-end="url(#en-arrow-dim)"/>
++        <line x1="334" y1="226" x2="434" y2="226" stroke="#2f7d6e" stroke-width="1.5"/>
++        <line x1="334" y1="262" x2="434" y2="262" stroke="#2f7d6e" stroke-width="1.5"/>
++        <text x="384" y="249" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" fill="#171b1f">DS-1 Config</text>
++        <text x="392" y="202" font-family="IBM Plex Mono, monospace" font-size="11" fill="#9a9d96">DF-2</text>
++        <rect x="18" y="226" width="96" height="40" rx="4" fill="#efeee8" stroke="#9a9d96"/>
++        <text x="66" y="251" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" fill="#565a55">HMI</text>
++        <circle cx="194" cy="246" r="34" fill="#ffffff" stroke="#9a9d96" stroke-width="1.3"/>
++        <text x="194" y="250" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#565a55">Logger</text>
++        <path d="M114 246 L158 246" fill="none" stroke="#9a9d96" stroke-width="1.5" marker-end="url(#en-arrow-dim)"/>
++        <text x="18" y="296" font-family="IBM Plex Mono, monospace" font-size="11" fill="#9a9d96">outside the zone · rated as usual</text>
++      </svg>
++    </div>
++  </div>
++  <div class="features">
++    <div class="feature"><div class="fnum">01</div><h3>Approach A — the machine</h3><p>The relevant risks get exposure level, attacker capability and window of opportunity, and an SRSL from the attack potential and the severity on the safety function. SRSL 0 only for an isolated safety function. The mandated controls stay — also for a risk accepted or set to <em>won't</em>.</p></div>
++    <div class="feature"><div class="fnum">02</div><h3>Approach B — the component</h3><p>The tag <em>EN 50742 B</em> opens the IEC 62443-4-2 requirements of Table 4 at a fixed SL-T (FR1–FR3, FR7: 2; FR5, FR6: 1), completed by the EN 50742 clauses. It brings <em>IEC 62443</em> along; both matrices share your statements.</p></div>
++    <div class="feature"><div class="fnum">03</div><h3>Seen in the diagram</h3><p>Exposure levels at boundaries and interfaces, the safety zone as a yellow dashed frame — drawn by the app, never stored. The page images in the report show them, with a legend.</p></div>
++    <div class="feature"><div class="fnum">04</div><h3>Guard rails</h3><p>Every audit commit names every change of the file. Each threat generation records the catalogue version. An ⓘ next to every element shows what the DFD knows about it while you rate its threats and risks.</p></div>
++  </div>
++</section>
++
+ <section id="components">
+-  <div class="sec-head"><span class="sec-tag">New in 0.19</span><h2 class="sec-title">Component TARAs: analyse once, use in every machine</h2></div>
++  <div class="sec-head"><span class="sec-tag">Since 0.19</span><h2 class="sec-title">Component TARAs: analyse once, use in every machine</h2></div>
+   <div class="comp-layout">
+     <div class="comp-lead">
+       <p>A sensor, a controller, a supplier's module: the same component sits in many machines — and is analysed again in every one of them. With TARAflow 0.19 the component team keeps <strong>one TARA in its own repository</strong>, and every machine <strong>imports a pinned state of it</strong>.</p>
+@@ -184,7 +239,7 @@ description: "TARAflow is a model-driven, relationship-based TARA tool for embed
+     <div class="feature"><div class="fnum">04</div><h3>Closed-loop mitigation</h3><p>Catalog and project mitigations, tracked in Jira or Azure DevOps (GitHub, GitLab, OpenProject in preview), with before/after risk comparison. The DFD reports a mitigation marked done that the model contradicts — not every planned one.</p></div>
+     <div class="feature"><div class="fnum">05</div><h3>Attack-path analysis</h3><p>Threat-anchored attack trees with feasibility and attack-potential evaluation. An AND gate is one attack path per combination of its steps.</p></div>
+     <div class="feature"><div class="fnum">06</div><h3>Security &amp; safety together</h3><p>A BowTie-based hazard workflow feeds physical-impact and safety-override rules into the same risk model.</p></div>
+-    <div class="feature"><div class="fnum">07</div><h3>Auditability</h3><p>Git-based history, signed commits, authorized-signer management and the Audit Verification Engine — which also checks that every imported component still matches its recorded snapshot.</p></div>
++    <div class="feature"><div class="fnum">07</div><h3>Auditability</h3><p>Git-based history, signed commits, authorized-signer management and the Audit Verification Engine — which also checks that every imported component still matches its recorded snapshot. Every commit names every change of the file.</p></div>
+     <div class="feature"><div class="fnum">08</div><h3>Headless reporting &amp; verification</h3><p>The same Markdown, AsciiDoc, HTML, PDF and StrictDoc output from <code>taraflow-report</code> in CI/CD, and <code>taraflow-verify</code> to check the audit trail — no desktop app required.</p></div>
+   </div>
+ </section>
+@@ -198,7 +253,7 @@ description: "TARAflow is a model-driven, relationship-based TARA tool for embed
+     <div class="feature"><div class="fnum">D</div><h3>Gaps and CRA view</h3><p>A to-do list per element up to the SL-T; the report adds the statement of applicability, the CRA view by Annex I letter and the gaps with suggested mitigations.</p></div>
+     <div class="feature"><div class="fnum">E</div><h3>Model fields for the matrix</h3><p>Accounts, password rules, role mapping, default credentials, login lockout, update delivery, secure channels, key renewal — each asked only where it is meaningful, so more rows are decided by the model instead of a statement.</p></div>
+     <div class="feature"><div class="fnum">F</div><h3>Black boxes</h3><p>A PLC drawn as a box or a supplier's module: a multiprocess without a child page summarises what it contains, and the matrix checks it like the processes and data stores it stands for.</p></div>
+-    <div class="feature"><div class="fnum">G</div><h3>EN 50742 Approach A</h3><p>23 baseline requirements checked against the model, the risks (SRSL, mandated §7.4.3 controls) and the project data; the highest SRSL per safety function and the interfaces on the path to it.</p></div>
++    <div class="feature"><div class="fnum">G</div><h3>EN 50742 Approach A and B</h3><p>A for the machine: the baseline requirements checked against the model, the SRSL of the relevant risks and their mandated §7.4.3 controls. B for a component: the IEC 62443-4-2 requirements of Table 4 for its safety functions. Both look at the safety zone's interfaces and flows.</p></div>
+     <div class="feature"><div class="fnum">H</div><h3>Information missing</h3><p>A row the model cannot decide yet names the empty field per element — fill it and the model decides the row.</p></div>
+   </div>
+ </section>
+diff --git a/method.html b/method.html
+index e63758a..06f8c77 100644
+--- a/method.html
++++ b/method.html
+@@ -249,6 +249,21 @@ reversible_minor | _major    HIGH        MED+</div>
+   <p style="font-size:0.88rem; color:var(--ink-mute); margin-top:12px;">What the machine decides differently from the component — goals added, assumptions not fulfilled, relevances overridden, factors rated anew — is a deviation, reported back to the component team. A newer component state is never taken over silently: the update lists the decisions it affects.</p>
+ </section>
+ 
++<section id="en50742">
++  <div class="sec-head"><span class="sec-tag">12</span><h2 class="sec-title">EN 50742: relevance from the graph</h2></div>
++  <p style="font-size:0.9rem; color:var(--ink-dim); margin-bottom:12px;">EN 50742 is about the interfaces to the safety functions and the data flows crossing them — not about every threat of the machine. TARAflow derives this part from the model instead of a list kept by hand:</p>
++  <table class="stride-table" style="margin-bottom:16px;">
++    <thead><tr><th></th><th>Relevant</th><th>Consequence</th></tr></thead>
++    <tbody>
++      <tr><td class="tmono">Safety zone</td><td class="tdim">every flow crossing the border of a trust boundary marked as safety zone, and every interface such a flow passes</td><td class="tdim">the zone is the yellow, safety-related part of the machine</td></tr>
++      <tr><td class="tmono">Without a zone</td><td class="tdim">the interfaces and flows on a path to a safety function (an asset with a physical impact)</td><td class="tdim">a one-way boundary ends the path</td></tr>
++      <tr><td class="tmono">Approach A</td><td class="tdim">risks on relevant interfaces and flows, and attack paths through them</td><td class="tdim">an SRSL from the attack potential and the severity; the others are rated as usual</td></tr>
++      <tr><td class="tmono">Approach B</td><td class="tdim">the component's safety functions</td><td class="tdim">a fixed requirement set (IEC 62443-4-2, Table 4); the risk stays R = L × I</td></tr>
++    </tbody>
++  </table>
++  <p style="font-size:0.9rem; color:var(--ink-dim); margin:12px 0 8px;">The SRSL is <strong>separate</strong> from the residual risk R = L × I: exposure level, window of opportunity and attacker capability feed only the SRSL. A safety function counts as isolated — SRSL 0 — only when every interface on a path to it has exposure level 0. And accepting a cyber risk does not lift the security controls the SRSL mandates.</p>
++</section>
++
+ <div class="notice-box">
+   <p><strong>Source:</strong> this page summarizes <code>taraflow-asset-beziehungen.md</code> and <code>taraflow-asset-zu-asset-beziehungen.md</code> from the project's internal documentation. Both documents go substantially deeper (full relationship catalogs per asset-category pair, transitivity algebra, validation rules, and TypeScript interfaces) — this page covers the concepts needed to understand the model, not the full specification.</p>
+ </div>

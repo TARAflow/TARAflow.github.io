@@ -15,7 +15,7 @@ description: "Assets are the items of value in your system — data, functions, 
   <div class="sec-head"><span class="sec-tag">01</span><h2 class="sec-title">Asset Groups</h2></div>
   <div class="card-grid-2">
     <div class="card"><div class="tag-label">Data</div><h3>Data Assets</h3><p>Configurations, firmware images, cryptographic keys, process parameters, user credentials.</p></div>
-    <div class="card"><div class="tag-label">Function</div><h3>Function Assets</h3><p>Control logic, safety functions, service availability, processing capability.</p></div>
+    <div class="card"><div class="tag-label">Function</div><h3>Function Assets</h3><p>Control logic, safety functions, service availability, processing capability. A function that <em>mitigates</em> a hazard is a safety function — a barrier.</p></div>
     <div class="card"><div class="tag-label">System</div><h3>System Assets</h3><p>Embedded controller, gateway, server — the platform as a whole.</p></div>
     <div class="card"><div class="tag-label">Infrastructure</div><h3>Infrastructure Assets</h3><p>Control cabinet, server room, power supply — what systems are housed in and powered by.</p></div>
     <div class="card"><div class="tag-label">Process</div><h3>Process Assets</h3><p>An ordered sequence of steps with a trigger and an end state — a firmware update, a manufacturing recipe, a maintenance procedure.</p></div>
@@ -60,6 +60,7 @@ description: "Assets are the items of value in your system — data, functions, 
     <li>Group fields such as data type, lifecycle, exposure or role are asked for as an <em>info</em> that says what the field does — recorded with the asset, context for rating, or which model field is evaluated instead; a DFD can be complete without them</li>
     <li>No separate <em>protection need</em> or <em>criticality</em> field: the impact comes from the security goals and the damage scenarios, the ratings threats, risks, compliance and the report actually use</li>
     <li>Threat ↔ goal cross-checks: threats that violate no active goal, goals no threat violates, threats per goal</li>
+    <li>The asset dialog has a notes field; the asset chips in the threat and risk dialogs show group, description, impact, safety severity and security goals on hover</li>
     <li>Report: security-goal table with level, state, basis and damage-scenario consequence</li>
   </ul>
 </section>
@@ -67,10 +68,12 @@ description: "Assets are the items of value in your system — data, functions, 
 <section>
   <div class="sec-head"><span class="sec-tag">05</span><h2 class="sec-title">Asset Links</h2></div>
   <ul class="bullet-list">
-    <li>Assets relate to each other — data <em>required by</em> a function, a function <em>implemented by</em> a system, a process that <em>invokes</em> functions in steps; which types are allowed depends on the two asset groups</li>
+    <li>Assets relate to each other — data <em>required by</em> a function, a function <em>implemented by</em> a system or by a physical device, data <em>held by</em> a system, a process that <em>invokes</em> functions in steps; which types are allowed depends on the two asset groups</li>
+    <li>A function asset that <em>mitigates</em> a hazard is a safety function; its safety impact is the worst harm of the hazards it mitigates, and the table names them (<a href="{{ '/app/hazard.html#barriers' | relative_url }}">barriers</a>)</li>
     <li>Asset links are stored in the project and are part of the audit diff</li>
     <li>Asset table and asset dialog show them read from the listed asset ("requires DA-002" at the target); a link the rules no longer allow, e.g. after a group change, is reported — never deleted silently</li>
     <li>Modeled in the DFD asset panel or directly in the <a href="{{ '/app/dfd.html#asset-graph' | relative_url }}">asset graph</a></li>
+    <li><em>By diagram / By system</em>: grouped by system, the table shows one section per system asset with its functions, processes and data, then <em>Shared</em>, the component instances and <em>Not assigned</em> — remembered per viewer, never in the file</li>
     <li>Leveled DFDs: the asset table is grouped per decomposed multiprocess; the multiprocess itself shows the assets of its parts as a roll-up, and relations it held before the decomposition stay "not yet assigned to a part" until a part takes them over</li>
   </ul>
 </section>

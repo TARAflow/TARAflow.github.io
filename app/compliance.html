@@ -69,6 +69,7 @@ description: "Requirement matrices derived from the TARA you already have — IE
   <div class="sec-head"><span class="sec-tag">06</span><h2 class="sec-title">EN 50742: What the Standard Is About</h2></div>
   <ul class="bullet-list">
     <li>EN 50742 is about the interfaces to the safety functions and the data flows crossing them. Mark a trust boundary as <em>Safety zone (EN 50742)</em> (next to its type): every flow crossing its border and every interface such a flow passes is relevant</li>
+    <li>The safety functions are the function assets that <em>mitigate</em> a hazard (<a href="{{ '/app/hazard.html#barriers' | relative_url }}">barriers</a>). A project without one still uses the previous rule — an asset with a physical impact — with a warning in the Compliance tab and the report; this fallback goes before the release candidate</li>
     <li>Without a zone, the interfaces and flows on a path to a safety function are relevant; a one-way boundary (data diode) ends the path. Imported components are judged by the elements the import put into the machine</li>
     <li>The matrix covers the relevant interfaces and flows and the elements they reach directly — the chip next to its title names the safety zone. Without a zone or a linked safety function the model rows stay <em>unknown</em></li>
     <li>In the DFD, exposure levels appear as small text at boundaries and interfaces and the safety zone as a yellow dashed frame — drawn by the app, never stored; a project setting turns the texts on or off</li>
@@ -82,7 +83,7 @@ description: "Requirement matrices derived from the TARA you already have — IE
     <li>Only the relevant risks get exposure level, attacker capability and window of opportunity and an SRSL; the others are rated as usual, and the risk dialog says why. Attack-path risks are relevant through the steps that name a relevant interface or flow</li>
     <li>SRSL 0 only for an isolated safety function — every interface on a path to it has EL0; otherwise its risks get at least SRSL 1</li>
     <li>Accepting a risk or setting it to <em>won't</em> lifts no SRSL control — such a risk stays open and stays in the SRSL chapter of the report. A threat that does not apply is dismissed at the threat as <em>not relevant</em>, on a relevant interface with a note</li>
-    <li>The header shows the highest SRSL per safety function and the interfaces on the path to it</li>
+    <li>The header shows the highest SRSL per safety function and the interfaces on the path to it; the report's table <em>SRSL per safety function</em> names SF-ID, mitigated hazards and implementing assets</li>
     <li>Audit records (7.3.4): the data store field <em>Audit records kept</em>; a store that keeps the audit logs at least 5 years meets the row also outside the scope, as a supporting measure</li>
   </ul>
 </section>
@@ -96,7 +97,7 @@ description: "Requirement matrices derived from the TARA you already have — IE
     <li>The risks keep the standard factors: R = L × I is the cyber risk, the safety side of B is the fixed requirement set</li>
   </ul>
   <div class="notice-box">
-    <p><strong>Examples:</strong> <em>EN50742-A-SafetyZone</em> and <em>EN50742-B-SafetyZone</em> in <a href="https://github.com/TARAflow/TARAflow_Examples" target="_blank" rel="noopener">TARAflow_Examples</a>. The report has its own part per approach in the requirement matrix chapter.</p>
+    <p><strong>Examples:</strong> <em>EN50742-A-SafetyZone</em> (its E-Stop modelled as safety function SF-01) and <em>EN50742-B-SafetyZone</em> in <a href="https://github.com/TARAflow/TARAflow_Examples" target="_blank" rel="noopener">TARAflow_Examples</a>. The report has its own part per approach in the requirement matrix chapter.</p>
   </div>
 </section>
 

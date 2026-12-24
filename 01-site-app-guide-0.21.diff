@@ -1,0 +1,299 @@
+diff --git a/app/assets.html b/app/assets.html
+index ee4bfb6..828f4ab 100644
+--- a/app/assets.html
++++ b/app/assets.html
+@@ -15,7 +15,7 @@ description: "Assets are the items of value in your system — data, functions,
+   <div class="sec-head"><span class="sec-tag">01</span><h2 class="sec-title">Asset Groups</h2></div>
+   <div class="card-grid-2">
+     <div class="card"><div class="tag-label">Data</div><h3>Data Assets</h3><p>Configurations, firmware images, cryptographic keys, process parameters, user credentials.</p></div>
+-    <div class="card"><div class="tag-label">Function</div><h3>Function Assets</h3><p>Control logic, safety functions, service availability, processing capability.</p></div>
++    <div class="card"><div class="tag-label">Function</div><h3>Function Assets</h3><p>Control logic, safety functions, service availability, processing capability. A function that <em>mitigates</em> a hazard is a safety function — a barrier.</p></div>
+     <div class="card"><div class="tag-label">System</div><h3>System Assets</h3><p>Embedded controller, gateway, server — the platform as a whole.</p></div>
+     <div class="card"><div class="tag-label">Infrastructure</div><h3>Infrastructure Assets</h3><p>Control cabinet, server room, power supply — what systems are housed in and powered by.</p></div>
+     <div class="card"><div class="tag-label">Process</div><h3>Process Assets</h3><p>An ordered sequence of steps with a trigger and an end state — a firmware update, a manufacturing recipe, a maintenance procedure.</p></div>
+@@ -60,6 +60,7 @@ description: "Assets are the items of value in your system — data, functions,
+     <li>Group fields such as data type, lifecycle, exposure or role are asked for as an <em>info</em> that says what the field does — recorded with the asset, context for rating, or which model field is evaluated instead; a DFD can be complete without them</li>
+     <li>No separate <em>protection need</em> or <em>criticality</em> field: the impact comes from the security goals and the damage scenarios, the ratings threats, risks, compliance and the report actually use</li>
+     <li>Threat ↔ goal cross-checks: threats that violate no active goal, goals no threat violates, threats per goal</li>
++    <li>The asset dialog has a notes field; the asset chips in the threat and risk dialogs show group, description, impact, safety severity and security goals on hover</li>
+     <li>Report: security-goal table with level, state, basis and damage-scenario consequence</li>
+   </ul>
+ </section>
+@@ -67,10 +68,12 @@ description: "Assets are the items of value in your system — data, functions,
+ <section>
+   <div class="sec-head"><span class="sec-tag">05</span><h2 class="sec-title">Asset Links</h2></div>
+   <ul class="bullet-list">
+-    <li>Assets relate to each other — data <em>required by</em> a function, a function <em>implemented by</em> a system, a process that <em>invokes</em> functions in steps; which types are allowed depends on the two asset groups</li>
++    <li>Assets relate to each other — data <em>required by</em> a function, a function <em>implemented by</em> a system or by a physical device, data <em>held by</em> a system, a process that <em>invokes</em> functions in steps; which types are allowed depends on the two asset groups</li>
++    <li>A function asset that <em>mitigates</em> a hazard is a safety function; its safety impact is the worst harm of the hazards it mitigates, and the table names them (<a href="{{ '/app/hazard.html#barriers' | relative_url }}">barriers</a>)</li>
+     <li>Asset links are stored in the project and are part of the audit diff</li>
+     <li>Asset table and asset dialog show them read from the listed asset ("requires DA-002" at the target); a link the rules no longer allow, e.g. after a group change, is reported — never deleted silently</li>
+     <li>Modeled in the DFD asset panel or directly in the <a href="{{ '/app/dfd.html#asset-graph' | relative_url }}">asset graph</a></li>
++    <li><em>By diagram / By system</em>: grouped by system, the table shows one section per system asset with its functions, processes and data, then <em>Shared</em>, the component instances and <em>Not assigned</em> — remembered per viewer, never in the file</li>
+     <li>Leveled DFDs: the asset table is grouped per decomposed multiprocess; the multiprocess itself shows the assets of its parts as a roll-up, and relations it held before the decomposition stay "not yet assigned to a part" until a part takes them over</li>
+   </ul>
+ </section>
+diff --git a/app/audit.html b/app/audit.html
+index 92da8ae..29c908a 100644
+--- a/app/audit.html
++++ b/app/audit.html
+@@ -18,6 +18,8 @@ description: "The project's history lives in git: path-scoped, signed commits pe
+     <li>The commit dialog shows the changes phase by phase, lets you pick the branch and the round — Initial Assessment, Detail Review, Refinement, Final Decision, Verification or your own — and can push</li>
+     <li>A commit stages only the project's own files; its message is <code>[TARA] &lt;round&gt; — &lt;file&gt;</code> with the trailers Affected-Phases, Batch-Size, Author, Date and Project-File — with several TARA files in one repository each commit says which one it is for; changes to the signer manifest are <code>audit:</code> commits</li>
+     <li>Every change of the file is named: a threat's relevance, workflow and threat actor and a risk's treatment, justifications and chosen verifications are lines of the threat or risk itself (<em>Relevance: unrated → relevant</em>); every other change is listed under <em>Changes the audit diff does not list</em> by record as you know it (<code>threats.perElement[DB-E-1].causeDescription</code>), sorted, at most 20 per commit and the rest counted</li>
++    <li>Commit lines name records as you know them (<em>~ R-P1-T-1 (T)</em>, <em>+ DA-007 Pump</em>); a changed risk factor is one line (<code>Factor skill_level: 2 → 4</code>)</li>
++    <li><em>Discard changes</em> restores the committed state of the project file after a confirmation listing what is lost</li>
+     <li>Values the app computes, the layout, the method a tab shows and the report settings stay out — a commit with nothing else is named <em>Derived values</em>; a token, a password or a personal value (author, tracker account, local key paths) is never shown</li>
+     <li>The diff compares the threats of both methods and notices a measure replaced by another of the same status</li>
+     <li>The project file is written in one canonical form, so a save without a change leaves git clean and every diff shows only what changed</li>
+@@ -65,7 +67,8 @@ description: "The project's history lives in git: path-scoped, signed commits pe
+     <li>Every commit must be signed by a signer the manifest allowed <em>before</em> that commit; a manifest change must be signed by a maintainer</li>
+     <li>Further checks: linear history, clean working tree, the <code>audit-root</code> tag, the commit message schema, the canonical form of every changed project file, optionally four eyes (<code>Reviewed-by</code>)</li>
+     <li>Imported components: every component in a committed project file must still match its recorded snapshot (check <code>component-import</code>); results carry <code>aveVersion: 2</code></li>
+-    <li>Findings are listed newest first, the same rule at one commit in one row</li>
++    <li>Findings are listed newest first, the same rule at one commit in one row, in foldable severity groups; <em>Strict</em> sits next to <em>Verify</em></li>
++    <li><strong>Acknowledged findings:</strong> an old finding — an unsigned commit from before signing, a file a script wrote — can be acknowledged with a rationale (<em>Acknowledge…</em>); the commit is always signed. It stays visible and no longer fails the verification, except with Strict. Broken trust chains, invalid signatures and changed component snapshots cannot be acknowledged</li>
+     <li>Findings with stable rule codes and severities; the same engine runs in the Audit tab and as the command-line tool <code>taraflow-verify</code> for CI, where the anchor is pinned in a policy</li>
+     <li>A managed <code>commit-msg</code> git hook checks the message schema — for commits made on the console too</li>
+     <li>The Protection checklist guides the server side: protected branch, signed and linear history, CODEOWNERS for <code>.tara/</code></li>
+diff --git a/app/compliance.html b/app/compliance.html
+index 7ebf4e7..e940793 100644
+--- a/app/compliance.html
++++ b/app/compliance.html
+@@ -69,6 +69,7 @@ description: "Requirement matrices derived from the TARA you already have — IE
+   <div class="sec-head"><span class="sec-tag">06</span><h2 class="sec-title">EN 50742: What the Standard Is About</h2></div>
+   <ul class="bullet-list">
+     <li>EN 50742 is about the interfaces to the safety functions and the data flows crossing them. Mark a trust boundary as <em>Safety zone (EN 50742)</em> (next to its type): every flow crossing its border and every interface such a flow passes is relevant</li>
++    <li>The safety functions are the function assets that <em>mitigate</em> a hazard (<a href="{{ '/app/hazard.html#barriers' | relative_url }}">barriers</a>). A project without one still uses the previous rule — an asset with a physical impact — with a warning in the Compliance tab and the report; this fallback goes before the release candidate</li>
+     <li>Without a zone, the interfaces and flows on a path to a safety function are relevant; a one-way boundary (data diode) ends the path. Imported components are judged by the elements the import put into the machine</li>
+     <li>The matrix covers the relevant interfaces and flows and the elements they reach directly — the chip next to its title names the safety zone. Without a zone or a linked safety function the model rows stay <em>unknown</em></li>
+     <li>In the DFD, exposure levels appear as small text at boundaries and interfaces and the safety zone as a yellow dashed frame — drawn by the app, never stored; a project setting turns the texts on or off</li>
+@@ -82,7 +83,7 @@ description: "Requirement matrices derived from the TARA you already have — IE
+     <li>Only the relevant risks get exposure level, attacker capability and window of opportunity and an SRSL; the others are rated as usual, and the risk dialog says why. Attack-path risks are relevant through the steps that name a relevant interface or flow</li>
+     <li>SRSL 0 only for an isolated safety function — every interface on a path to it has EL0; otherwise its risks get at least SRSL 1</li>
+     <li>Accepting a risk or setting it to <em>won't</em> lifts no SRSL control — such a risk stays open and stays in the SRSL chapter of the report. A threat that does not apply is dismissed at the threat as <em>not relevant</em>, on a relevant interface with a note</li>
+-    <li>The header shows the highest SRSL per safety function and the interfaces on the path to it</li>
++    <li>The header shows the highest SRSL per safety function and the interfaces on the path to it; the report's table <em>SRSL per safety function</em> names SF-ID, mitigated hazards and implementing assets</li>
+     <li>Audit records (7.3.4): the data store field <em>Audit records kept</em>; a store that keeps the audit logs at least 5 years meets the row also outside the scope, as a supporting measure</li>
+   </ul>
+ </section>
+@@ -96,7 +97,7 @@ description: "Requirement matrices derived from the TARA you already have — IE
+     <li>The risks keep the standard factors: R = L × I is the cyber risk, the safety side of B is the fixed requirement set</li>
+   </ul>
+   <div class="notice-box">
+-    <p><strong>Examples:</strong> <em>EN50742-A-SafetyZone</em> and <em>EN50742-B-SafetyZone</em> in <a href="https://github.com/TARAflow/TARAflow_Examples" target="_blank" rel="noopener">TARAflow_Examples</a>. The report has its own part per approach in the requirement matrix chapter.</p>
++    <p><strong>Examples:</strong> <em>EN50742-A-SafetyZone</em> (its E-Stop modelled as safety function SF-01) and <em>EN50742-B-SafetyZone</em> in <a href="https://github.com/TARAflow/TARAflow_Examples" target="_blank" rel="noopener">TARAflow_Examples</a>. The report has its own part per approach in the requirement matrix chapter.</p>
+   </div>
+ </section>
+ 
+diff --git a/app/components.html b/app/components.html
+index d2a4dcc..b54eacd 100644
+--- a/app/components.html
++++ b/app/components.html
+@@ -72,6 +72,8 @@ description: "Analyse a reused component once and import its TARA into every mac
+     <li><em>Update…</em> shows what changed, which of your decisions are affected, new external entities to map and threats or attack paths to pair with their predecessors — and says so when no decision is affected</li>
+     <li>Decisions that no longer fit are listed for review; nothing is taken over silently</li>
+     <li>An instance inserted by an older TARAflow is named by <em>Check</em> and offered <em>Refresh stored state…</em> — also when the component is unchanged</li>
++    <li>The machine's page draws the interfaces the component's boundary flows pass on the border of its case — drawing only, refreshed with the next update</li>
++    <li>A component asset can be the barrier (<em>mitigates</em>) of a machine hazard; an update that removes it says so</li>
+     <li><em>Discard update</em> goes back to the state before it until you save; a committed update is undone with git</li>
+   </ul>
+ </section>
+diff --git a/app/dfd.html b/app/dfd.html
+index 99b27c1..c6be223 100644
+--- a/app/dfd.html
++++ b/app/dfd.html
+@@ -17,11 +17,11 @@ description: "TARAflow uses draw.io as its DFD editor. Import or draw your data-
+     <div class="card"><div class="tag-label">Process [P-xx]</div><h3>Process</h3><p>Software component, service, or controller. Context: technology (api, microservice, daemon, ui, cli, rtos_task, bare_metal, isr, bootloader, driver, logic_module …), exposed to Internet. Security in sub-tabs: authentication and accounts, authorization, secure channels, input validation, malware protection, sessions, update mechanism and delivery, secure by default, user data deletion.</p></div>
+     <div class="card"><div class="tag-label">Multiprocess [MP-xx]</div><h3>Multiprocess</h3><p>A composite of processes — decomposed on a child page (leveled DFD) or kept as a black box with <em>Inside</em> fields for what it contains. Security in sub-tabs like a process, plus boundary authentication.</p></div>
+     <div class="card"><div class="tag-label">DataStore [DS-xx]</div><h3>DataStore</h3><p>Storage. Properties: technology (database, filesystem, cloud, cache, queue, flash, eeprom, nvram, shared_memory, mmio_register …), stored data and classification, encryption at rest, access control and access model, integrity protection, backup, deletion policy, safety-relevant data.</p></div>
+-    <div class="card"><div class="tag-label">DataFlow [DF-xx]</div><h3>DataFlow</h3><p>Communication channel. Properties: protocol, medium (logical / physical), location (on_chip, on_board, in_enclosure, field_cable, local or enterprise network, wireless, internet, in_process), encryption in transit, integrity protection, endpoint authentication, exposure level, access mode, data minimisation, safety function.</p></div>
++    <div class="card"><div class="tag-label">DataFlow [DF-xx]</div><h3>DataFlow</h3><p>Communication channel. Properties: protocol, medium (logical / physical — a physical coupling between a sensor or actuator and an external entity: coupling mode, stimulus injection, control of the environment), location (on_chip, on_board, in_enclosure, field_cable, local or enterprise network, wireless, internet, in_process), encryption in transit, integrity protection, endpoint authentication, exposure level, access mode, data minimisation, safety function.</p></div>
+     <div class="card"><div class="tag-label">ExternalEntity [EE-xx]</div><h3>ExternalEntity</h3><p>Actor outside the system boundary — and the physical environment a sensor measures or an actuator acts on. Properties: entityType (user and admin roles, operator, maintenance, remote service, SCADA / HMI, gateway, controller, engineering workstation, debugger …), trustLevel, authenticationMethod.</p></div>
+     <div class="card"><div class="tag-label">TrustBoundary [TB-xx]</div><h3>TrustBoundary</h3><p>Logical security zone boundary. Threats are generated at crossing points. Several traffic policies — default deny, island mode, fail close — as IEC 62443 counts them separately. Can be marked as <em>Safety zone (EN 50742)</em>.</p></div>
+     <div class="card"><div class="tag-label">PhysicalBoundary [PB-xx]</div><h3>PhysicalBoundary</h3><p>Physical enclosure boundary. Properties: boundary type, physical exposure level, mobility, accessibility, tamper protection, physical access control, monitoring, debug interface and removable media accessible, tool required for access.</p></div>
+-    <div class="card"><div class="tag-label">ChipBoundary [CB-xx]</div><h3>ChipBoundary</h3><p>Hardware security boundary. Properties: chip type (MCU, SoM, FPGA, secure element, HSM, DSP), debug interface present / locked, secure boot, firmware protection, bitstream encryption, tamper protection, supply-chain trust, authenticator storage, crypto standard.</p></div>
++    <div class="card"><div class="tag-label">ChipBoundary [CB-xx]</div><h3>ChipBoundary</h3><p>Hardware security boundary. Properties: chip type (MCU, SoM, FPGA, secure element, HSM, DSP), debug interface present / locked, secure boot, firmware protection, bitstream encryption, tamper protection, supply-chain trust, authenticator storage (incl. <em>none</em> — validates tokens issued elsewhere), crypto standard, side-channel protection (none / basic / certified — marks countermeasures as implemented, never removes a threat).</p></div>
+     <div class="card"><div class="tag-label">Sensor [SE-xx]</div><h3>Sensor</h3><p>Transducer physical → cyber, only the conversion itself. Physical side: a data flow with medium physical from an ExternalEntity; cyber side: to a Process or Interface. Properties: measurand, transduction principle, stimulus domain, sensing exposure, signal authentication, plausibility check, redundancy, loss detection, safety relevance.</p></div>
+     <div class="card"><div class="tag-label">Actuator [AC-xx]</div><h3>Actuator</h3><p>Transducer cyber → physical, typically the top event of a hazard. Receives the command from a Process or Interface, acts on an ExternalEntity. Properties: actuator class, energy domain, hazard potential, command authentication, safe state, fail behavior, feedback verification, hardware interlock, safety relevance.</p></div>
+     <div class="card"><div class="tag-label">Interface [IF-xx]</div><h3>Interface / PhysicalInterface</h3><p>Physical or logical interface port. Properties: type, location, operational state, exposure level, implemented controls (link authentication, physical access protection, debug protection, service access policy, abuse protection, monitoring, signal protection) — each only where it makes sense for the interface type.</p></div>
+@@ -39,6 +39,8 @@ description: "TARAflow uses draw.io as its DFD editor. Import or draw your data-
+     <li><em>Update package encrypted</em> (no / per device type / per device) and <em>key / certificate renewal</em> (not possible · encrypted update · secure channel · on site · unencrypted) as fields; the DFD warns about keys renewed in plain, over a channel the element does not offer, or in an update that is not encrypted</li>
+     <li><em>Exposed to Internet</em> is context, not a control — it sits in the element's context, on processes as on multiprocesses</li>
+     <li><strong>EN 50742 projects:</strong> exposure levels as a small text at boundaries and interfaces, the safety zone as a yellow dashed frame — drawn by the app, never stored, so opening a project changes nothing; the page images and the report show them. A project setting turns the texts on or off. Data stores holding audit logs get the field <em>Audit records kept</em></li>
++    <li><strong>Physical couplings:</strong> on a flow between a sensor or actuator and an external entity, <em>Medium</em> → <em>Physical</em> shows the coupling mode, stimulus injection and control of the environment instead of protocol and cyber fields (their values stay in the file). Such a flow, and an external entity reached only over such flows — the physical world —, get no cyber threats</li>
++    <li><strong>Flows out of an enclosure:</strong> a flow between a physical boundary and the outside, or between two boundaries, with its location unset is assumed to be a field cable; operator input and in-process calls assume no medium, a radio protocol local wireless. A set location wins</li>
+     <li><strong>Black-box multiprocess:</strong> a multiprocess without a child page — a PLC drawn as a box, a supplier's module — gets seven <em>Inside</em> fields for the processes and data it contains, in the tab of their topic</li>
+   </ul>
+ </section>
+@@ -68,6 +70,7 @@ description: "TARAflow uses draw.io as its DFD editor. Import or draw your data-
+     <li><em>Import component TARA…</em> inserts a reused component's TARA as a multiprocess — its DFD on read-only child pages, its boundaries around it, its external entities mapped to elements of the machine</li>
+     <li>Several instances of one component get their own prefix (<code>SD1</code>, <code>SD2</code>); identical units in the same place are one instance with a quantity</li>
+     <li>The details, from what is decided per instance to updates when the component moves on, are in <a href="{{ '/app/components.html' | relative_url }}">Component TARAs</a></li>
++    <li>The interfaces its boundary flows pass are drawn on the border of the component's case on the machine's page — drawing only, the analysis is unchanged</li>
+   </ul>
+ </section>
+ 
+@@ -94,6 +97,8 @@ description: "TARAflow uses draw.io as its DFD editor. Import or draw your data-
+     <li>Mouse as in draw.io: drag a node to move it, Ctrl / ⌘ + drag pans the view, the wheel zooms. Nodes of the data … infrastructure lanes move along their lane; side-column nodes snap to a row, including two free rows above the top lane</li>
+     <li>Three rows per category lane (and in the free rows) to align assets; <em>Rearrange</em> spreads a crowded category over its rows by the assets' links, so fewer lines cross</li>
+     <li>Stable layout: nodes move only when you drag them or on "Rearrange"; positions are remembered locally per project, never in the project file</li>
++    <li>Every relation has an arrowhead in its direction; a <em>mitigates</em> barrier is green with a bar end (⊣), a safety function carries a green shield (tooltip: SF-ID and hazards)</li>
++    <li><em>Safety functions only</em> shows the safety functions with their devices, data, hazards and protection targets</li>
+     <li>Leveled DFDs: filter by page; a decomposed multiprocess shows the assets of its parts as a read-only roll-up ("via P-2.1, DS-2.1")</li>
+     <li>Keyboard: Tab and arrow keys select, Enter focuses, Delete removes (edit mode), Esc closes</li>
+   </ul>
+@@ -104,6 +109,7 @@ description: "TARAflow uses draw.io as its DFD editor. Import or draw your data-
+   <ul class="bullet-list">
+     <li>Edit mode is visibly marked; view mode is the default</li>
+     <li>Connect two assets by dragging from a node's handle — while dragging, every asset is marked as valid, valid only the other way round, or not allowed; the chooser offers only the allowed types, core types first</li>
++    <li>Drop a function asset on a hazard to make it the hazard's barrier (<em>mitigates</em>); the validator warns when one asset is cause and barrier of the same hazard</li>
+     <li>Relate a DFD element to an asset from the element's handle or with "Link to element" in the asset card — only the relation types the element rules allow</li>
+     <li>Create an asset in a layer, delete one with a confirmation that lists everything depending on it</li>
+     <li>Edit link attributes and asset properties in the card — the same forms and the same write path as the side panel</li>
+diff --git a/app/documentation.html b/app/documentation.html
+index c83963b..703a043 100644
+--- a/app/documentation.html
++++ b/app/documentation.html
+@@ -35,7 +35,8 @@ description: "Generate audit-ready documentation from the live TARA model. Every
+     <li>ISO/SAE 21434: <em>Item Definition</em> and <em>Goals &amp; Claims</em> chapters, a goal / claim column in the traceability matrix and the status of the TARA verification</li>
+     <li>The PDF has all chapters the other formats have; risk levels of classic projects follow the project's risk scale</li>
+     <li>Requirement matrix chapter with one part per active standard (both IEC 62443-4-2 editions, EN 50742 A): security levels, the statement of applicability with the source of every row, the CRA view by Annex I letter and the gaps with the text of the suggested mitigations</li>
+-    <li>Rejected mitigations appear with their reason</li>
++    <li>Rejected mitigations appear with their reason; a proposal dismissed as not applicable is left out of the threat's proposals — its reason stays in the threat dialog and the audit trail</li>
++    <li>EN 50742 A: the table <em>SRSL per safety function</em> names SF-ID, mitigated hazards and implementing assets</li>
+     <li>Imported components: the imported threats per component, the provenance of every imported risk, the imported attack trees with every attack-potential factor per step, and a chapter <em>Imported components</em> — origin, instances, measures not effective or unclear with the reason, assumptions of use with their evidence, deviations</li>
+   </ul>
+ </section>
+diff --git a/app/hazard.html b/app/hazard.html
+index ef8d70a..1a3b3c3 100644
+--- a/app/hazard.html
++++ b/app/hazard.html
+@@ -33,25 +33,38 @@ description: "An optional safety-analysis tab, alongside the security workflow:
+   </ul>
+ </section>
+ 
++<section id="barriers">
++  <div class="sec-head"><span class="sec-tag">03</span><h2 class="sec-title">Safety functions as barriers</h2></div>
++  <p style="color:var(--ink-dim);font-size:0.92rem;margin-bottom:16px;max-width:640px;">A cause <strong>contributes to</strong> a hazard; a safety function stands in its way. A function asset linked to a hazard with <strong>mitigates</strong> is a safety function — the barrier of the Bowtie.</p>
++  <ul class="bullet-list">
++    <li>Link it in the asset graph's edit mode (drop the function asset on the hazard) — green, with a bar end (⊣); the validator warns when one asset is cause and barrier of the same hazard</li>
++    <li>Its devices: a function asset can be <em>implemented by</em> a physical asset — light curtain, door switch, e-stop button</li>
++    <li>Safety impact: a safety function takes the worst harm of the hazards it mitigates; the asset table names the source and the hazards</li>
++    <li>Threat generation, EN 50742 and the report follow it — see <a href="{{ '/app/threats.html#safety-functions' | relative_url }}">Threats</a> and <a href="{{ '/app/compliance.html#en50742' | relative_url }}">Compliance</a></li>
++    <li>A component's asset can be the barrier of a machine hazard; a component update that removes it says so</li>
++  </ul>
++</section>
++
+ <section>
+-  <div class="sec-head"><span class="sec-tag">03</span><h2 class="sec-title">Review workflow</h2></div>
++  <div class="sec-head"><span class="sec-tag">04</span><h2 class="sec-title">Review workflow</h2></div>
+   <ul class="bullet-list">
+     <li>A master-detail review workspace, not a plain edit dialog: a sidebar lists every hazard with its review status and completeness, the detail pane holds the decision and the Bowtie</li>
+     <li>Every hazard is first triaged on one question — <em>is this reachable by a cyberattack?</em> — answered as in scope, out of scope (with a required reason), or unknown</li>
+     <li>Only in-scope hazards need a Bowtie modeled; out-of-scope hazards (protective measure purely mechanical or organisational) need no contributing asset, stay in the safety record but are excluded from threat derivation, never deleted</li>
+-    <li>A findings panel below the hazard table; a click opens the hazard</li>
++    <li>A findings panel below the hazard table; a click opens the hazard. The phase status follows the current validation</li>
+     <li>Commit-on-close: there is no separate Save button — closing the dialog (OK, Escape, or clicking outside) commits the draft</li>
+   </ul>
+ </section>
+ 
+ <section>
+-  <div class="sec-head"><span class="sec-tag">04</span><h2 class="sec-title">Import</h2></div>
++  <div class="sec-head"><span class="sec-tag">05</span><h2 class="sec-title">Import</h2></div>
+   <ul class="bullet-list">
+     <li>Bring in hazards from an existing safety analysis (CSV, Excel/ODS, or a TARAflow JSON export) via a profile-based importer with an interactive column-mapping dialog</li>
+     <li>Affected-persons data is bridged into deduplicated human assets with structured, per-role severity — not collapsed into one flat rating</li>
+     <li>Provenance from the source file (extra columns that don't map to a known field) is retained on the imported item</li>
+     <li>EN ISO 12100 / EN ISO 13849-1 risk assessments import completely: severity on the five-level person-harm scale with a value-map editor, default affected persons for sheets without a person column, lifecycle phase, hazard zone, protective measures and their type, risk graph S/F/P, PLr, PL achieved and safety function</li>
+     <li>The customer's rating stays traceable — probability, RPN and the source values are kept; a warning flags a severity that contradicts the risk graph; a missing severity is never turned into an injury</li>
++    <li>Hazards imported with a <em>Safety function</em> column offer barrier proposals — matched by SF-ID, ID or name, also "SF-01: name"; nothing is created before <em>Create n barriers</em></li>
+     <li>The hazard category is suggested from free-text hazard types (German and English keywords); ambiguous values are left to the analyst</li>
+     <li>Import profiles are stored in the project. A revised sheet is recognised, moved or renamed columns are followed, and the rows are reconciled — new, changed, unchanged, removed — after a preview, instead of being appended; changed and removed hazards are flagged until reviewed, and nothing the analyst edited is overwritten</li>
+   </ul>
+diff --git a/app/risks.html b/app/risks.html
+index e78dc9f..3225ebd 100644
+--- a/app/risks.html
++++ b/app/risks.html
+@@ -61,6 +61,10 @@ description: "Score likelihood per threat, compute Risk = Impact × Likelihood,
+     <li>Feasibility | Impact | Risk, each with where it comes from — attack-tree path and attack potential, damage scenario</li>
+     <li>The residual is rated with the five attack-potential factors, listed least likely first</li>
+     <li>A findings panel lists the risk findings; a click opens the risk dialog on the tab where the finding is fixed</li>
++    <li>Proposals dismissed at the threat are hidden — <em>Show not applicable (n)</em> lists them with the reason; one already selected stays selected and is flagged until it is deselected or restored</li>
++    <li>A measure the DFD already implements is shown ticked and locked as <em>already implemented</em>, the tooltip names the setting — so only the measures still to be done are picked</li>
++    <li>The findings list open work: mitigations not done, and — while a tracker is really connected — those done without ticket or evidence; a click opens the implementation dialog with previous / next</li>
++    <li>The risk register follows a change of threats, DFD, assets, hazards, attack trees, components or tags in the same save — a risk of a threat set to <em>not relevant</em> goes with that change</li>
+     <li>A risk is <em>verified</em> only when every active mitigation is verified — one that is only implemented keeps it at <em>implemented</em></li>
+   </ul>
+ </section>
+diff --git a/app/threats.html b/app/threats.html
+index 2069cc1..306abc6 100644
+--- a/app/threats.html
++++ b/app/threats.html
+@@ -59,6 +59,8 @@ description: "TARAflow generates STRIDE threats automatically from your DFD. Eve
+     <li>Threats of an imported component appear in their own section, read-only — the component TARA decides text, STRIDE and relevance; on a flow across the component's boundary you can override the relevance for this machine, with a rationale (<a href="{{ '/app/components.html' | relative_url }}">Component TARAs</a>)</li>
+     <li>Each generation records the version of the threat catalogue per method; a newer catalogue is named in the Threats tab, with the regeneration and its preview one click away</li>
+     <li>Threats the current rules no longer produce are listed with their text — keep or remove</li>
++    <li>The banner <em>threats would be updated</em> also counts threats whose template, endpoint or boundary would change — e.g. after the stimulus domain of a sensor changed</li>
++    <li>The search finds a threat by the ID the table shows (e.g. <code>SHE-R-1</code>); <em>Per element</em> / <em>Per interaction</em> is a view setting, kept per project on this machine, never in the file</li>
+     <li>EN 50742: a threat dismissed as <em>not relevant</em> on a relevant interface needs a note — without one it is listed as a warning</li>
+     <li>Deleting a threat asks first and says what goes with it</li>
+     <li>Flows between two external entities are out of scope; a regeneration lists existing threats on such flows as obsolete</li>
+@@ -83,13 +85,46 @@ description: "TARAflow generates STRIDE threats automatically from your DFD. Eve
+     <div class="domain-pill"><div class="dp-name">Embedded / OT</div><div class="dp-desc">Fieldbus protocols (Modbus, CAN, Profibus), bootloaders, RTOS tasks, firmware tampering.</div></div>
+     <div class="domain-pill"><div class="dp-name">Cloud</div><div class="dp-desc">API boundaries, service-to-service, JWT/token threats, cloud-specific DoS.</div></div>
+     <div class="domain-pill"><div class="dp-name">Mobile</div><div class="dp-desc">App binary tampering, repackaging, client-side storage threats.</div></div>
+-    <div class="domain-pill"><div class="dp-name">Physical</div><div class="dp-desc">ChipBoundary (JTAG, side-channel, Secure Boot), PhysicalBoundary (tamper, depot attacks).</div></div>
++    <div class="domain-pill"><div class="dp-name">Physical</div><div class="dp-desc">ChipBoundary (JTAG, side-channel, fault injection, Secure Boot), PhysicalBoundary (tamper, depot attacks), field cables, USB overstress, sensors and actuators.</div></div>
+     <div class="domain-pill"><div class="dp-name">Gap</div><div class="dp-desc">Property-triggered threats: missing fail-safe state, no backup, unsigned firmware update. A condition on a missing or weak control also matches while the property is not set yet — an unfinished model never looks safer than a complete one.</div></div>
+   </div>
+ </section>
+ 
++<section id="physical">
++  <div class="sec-head"><span class="sec-tag">07</span><h2 class="sec-title">Sensors, Actuators and Physical Attacks</h2></div>
++  <ul class="bullet-list">
++    <li><strong>Per element:</strong> once their facts are set, sensors get threats by stimulus domain (a false echo for an active sensor, undetected blinding without loss detection), actuators by actuator class (a missing or dangerous safe state); a diagnostics, health or configuration channel adds an information-disclosure threat</li>
++    <li><strong>Per interaction:</strong> the physical stimulus into a sensor gets its threats at the sensor; readout, command and feedback flows get sensor / actuator threats; a sensor without a modelled stimulus gets its manipulation and denial threats at the sensor itself — the sync offers to add them</li>
++    <li>A threat on an actuator, or on a command flow into it, also links the assets on its physical output; flows of a sensor or actuator outside every trust boundary are analysed per interaction too</li>
++    <li><strong>Physical couplings</strong> (medium <em>physical</em>) get no cyber threats — no eavesdropping, no encryption; the attack on the stimulus appears at the sensor</li>
++    <li><strong>Field cables:</strong> a flow leaving an enclosure gets cable tampering and disconnection threats unless its location says otherwise</li>
++    <li><strong>Chips (MITRE EMB3D):</strong> a microarchitectural side channel on a system-on-module, fault injection on a chip whose debug port is locked, electrical overstress through a USB port; MCU, FPGA and secure element get one side-channel threat with every countermeasure that fits the type</li>
++    <li>Strong settings — cryptographic signal authentication, diverse redundancy, an independent hardware interlock, a defined safe state, side-channel protection — show their measures as <em>already implemented</em></li>
++    <li>A specific template that takes the place of a more general one keeps that one's mitigations and verifications — nothing is removed</li>
++  </ul>
++</section>
++
++<section id="safety-functions">
++  <div class="sec-head"><span class="sec-tag">08</span><h2 class="sec-title">Safety Functions in Threat Generation</h2></div>
++  <ul class="bullet-list">
++    <li>A function asset that <em>mitigates</em> a hazard is a safety function (<a href="{{ '/app/hazard.html#barriers' | relative_url }}">Hazard tab</a>); the assets serving it — its devices, its data, the system that runs it — rank their threats like it</li>
++    <li>Flows linked to or delivering to them get the safety-signal threats while the flow's own safety function is unset, and keep the safety-signal measures whatever else their threat is about</li>
++    <li>The safety-signal threats cover every kind of safety function a flow can name — e-stop, safety gate, pressure relief, limit switch, fire &amp; gas, motor protection, custom</li>
++    <li>The threat dialog names the safety functions a threat can defeat</li>
++  </ul>
++</section>
++
++<section id="dismiss">
++  <div class="sec-head"><span class="sec-tag">09</span><h2 class="sec-title">Proposals That Do Not Fit</h2></div>
++  <ul class="bullet-list">
++    <li><em>Not applicable…</em> on a catalogue mitigation or verification of a generated threat, with a reason — it moves to a collapsed group, can be restored or its reason edited, and stays dismissed on regeneration</li>
++    <li>A measure the DFD already implements, or one selected on the threat's risk, cannot be dismissed — the tooltip says why (the setting, or the risk with status and ticket)</li>
++    <li>The risk dialog hides dismissed proposals; the audit trail has one line per dismissed, restored or re-reasoned measure; the report leaves a dismissed measure out of the threat's proposals</li>
++  </ul>
++</section>
++
+ <section id="project-mitigations">
+-  <div class="sec-head"><span class="sec-tag">07</span><h2 class="sec-title">Project Mitigations &amp; Closed Loop</h2></div>
++  <div class="sec-head"><span class="sec-tag">10</span><h2 class="sec-title">Project Mitigations &amp; Closed Loop</h2></div>
+   <ul class="bullet-list">
+     <li>Write your own mitigations once (M-C-nnn) — text, STRIDE category, optional attack vectors and the DFD properties they set — and use them on any threat or risk like a catalog entry</li>
+     <li>Project mitigations are kept on regeneration, can be merged and are checked by the closed loop; free-text mitigations are no longer offered, existing ones can be converted</li>
+@@ -100,7 +135,7 @@ description: "TARAflow generates STRIDE threats automatically from your DFD. Eve
+ </section>
+ 
+ <section id="controls">
+-  <div class="sec-head"><span class="sec-tag">08</span><h2 class="sec-title">Controls by Attack Vector</h2></div>
++  <div class="sec-head"><span class="sec-tag">11</span><h2 class="sec-title">Controls by Attack Vector</h2></div>
+   <ul class="bullet-list">
+     <li>Attack-path risks get the catalog controls that fit the path's attack vector first (network / adjacent / local / physical), then vector-independent ones — a physical-access path is no longer offered rate limiting</li>
+     <li>The project context gates the proposals: in-vehicle controls only in the Automotive domain, embedded-only controls only on an embedded platform; without a vector the proposals are as before</li>

@@ -61,6 +61,10 @@ description: "Score likelihood per threat, compute Risk = Impact × Likelihood, 
     <li>Feasibility | Impact | Risk, each with where it comes from — attack-tree path and attack potential, damage scenario</li>
     <li>The residual is rated with the five attack-potential factors, listed least likely first</li>
     <li>A findings panel lists the risk findings; a click opens the risk dialog on the tab where the finding is fixed</li>
+    <li>Proposals dismissed at the threat are hidden — <em>Show not applicable (n)</em> lists them with the reason; one already selected stays selected and is flagged until it is deselected or restored</li>
+    <li>A measure the DFD already implements is shown ticked and locked as <em>already implemented</em>, the tooltip names the setting — so only the measures still to be done are picked</li>
+    <li>The findings list open work: mitigations not done, and — while a tracker is really connected — those done without ticket or evidence; a click opens the implementation dialog with previous / next</li>
+    <li>The risk register follows a change of threats, DFD, assets, hazards, attack trees, components or tags in the same save — a risk of a threat set to <em>not relevant</em> goes with that change</li>
     <li>A risk is <em>verified</em> only when every active mitigation is verified — one that is only implemented keeps it at <em>implemented</em></li>
   </ul>
 </section>

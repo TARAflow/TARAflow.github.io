@@ -59,6 +59,8 @@ description: "TARAflow generates STRIDE threats automatically from your DFD. Eve
     <li>Threats of an imported component appear in their own section, read-only — the component TARA decides text, STRIDE and relevance; on a flow across the component's boundary you can override the relevance for this machine, with a rationale (<a href="{{ '/app/components.html' | relative_url }}">Component TARAs</a>)</li>
     <li>Each generation records the version of the threat catalogue per method; a newer catalogue is named in the Threats tab, with the regeneration and its preview one click away</li>
     <li>Threats the current rules no longer produce are listed with their text — keep or remove</li>
+    <li>The banner <em>threats would be updated</em> also counts threats whose template, endpoint or boundary would change — e.g. after the stimulus domain of a sensor changed</li>
+    <li>The search finds a threat by the ID the table shows (e.g. <code>SHE-R-1</code>); <em>Per element</em> / <em>Per interaction</em> is a view setting, kept per project on this machine, never in the file</li>
     <li>EN 50742: a threat dismissed as <em>not relevant</em> on a relevant interface needs a note — without one it is listed as a warning</li>
     <li>Deleting a threat asks first and says what goes with it</li>
     <li>Flows between two external entities are out of scope; a regeneration lists existing threats on such flows as obsolete</li>
@@ -83,13 +85,46 @@ description: "TARAflow generates STRIDE threats automatically from your DFD. Eve
     <div class="domain-pill"><div class="dp-name">Embedded / OT</div><div class="dp-desc">Fieldbus protocols (Modbus, CAN, Profibus), bootloaders, RTOS tasks, firmware tampering.</div></div>
     <div class="domain-pill"><div class="dp-name">Cloud</div><div class="dp-desc">API boundaries, service-to-service, JWT/token threats, cloud-specific DoS.</div></div>
     <div class="domain-pill"><div class="dp-name">Mobile</div><div class="dp-desc">App binary tampering, repackaging, client-side storage threats.</div></div>
-    <div class="domain-pill"><div class="dp-name">Physical</div><div class="dp-desc">ChipBoundary (JTAG, side-channel, Secure Boot), PhysicalBoundary (tamper, depot attacks).</div></div>
+    <div class="domain-pill"><div class="dp-name">Physical</div><div class="dp-desc">ChipBoundary (JTAG, side-channel, fault injection, Secure Boot), PhysicalBoundary (tamper, depot attacks), field cables, USB overstress, sensors and actuators.</div></div>
     <div class="domain-pill"><div class="dp-name">Gap</div><div class="dp-desc">Property-triggered threats: missing fail-safe state, no backup, unsigned firmware update. A condition on a missing or weak control also matches while the property is not set yet — an unfinished model never looks safer than a complete one.</div></div>
   </div>
 </section>
 
+<section id="physical">
+  <div class="sec-head"><span class="sec-tag">07</span><h2 class="sec-title">Sensors, Actuators and Physical Attacks</h2></div>
+  <ul class="bullet-list">
+    <li><strong>Per element:</strong> once their facts are set, sensors get threats by stimulus domain (a false echo for an active sensor, undetected blinding without loss detection), actuators by actuator class (a missing or dangerous safe state); a diagnostics, health or configuration channel adds an information-disclosure threat</li>
+    <li><strong>Per interaction:</strong> the physical stimulus into a sensor gets its threats at the sensor; readout, command and feedback flows get sensor / actuator threats; a sensor without a modelled stimulus gets its manipulation and denial threats at the sensor itself — the sync offers to add them</li>
+    <li>A threat on an actuator, or on a command flow into it, also links the assets on its physical output; flows of a sensor or actuator outside every trust boundary are analysed per interaction too</li>
+    <li><strong>Physical couplings</strong> (medium <em>physical</em>) get no cyber threats — no eavesdropping, no encryption; the attack on the stimulus appears at the sensor</li>
+    <li><strong>Field cables:</strong> a flow leaving an enclosure gets cable tampering and disconnection threats unless its location says otherwise</li>
+    <li><strong>Chips (MITRE EMB3D):</strong> a microarchitectural side channel on a system-on-module, fault injection on a chip whose debug port is locked, electrical overstress through a USB port; MCU, FPGA and secure element get one side-channel threat with every countermeasure that fits the type</li>
+    <li>Strong settings — cryptographic signal authentication, diverse redundancy, an independent hardware interlock, a defined safe state, side-channel protection — show their measures as <em>already implemented</em></li>
+    <li>A specific template that takes the place of a more general one keeps that one's mitigations and verifications — nothing is removed</li>
+  </ul>
+</section>
+
+<section id="safety-functions">
+  <div class="sec-head"><span class="sec-tag">08</span><h2 class="sec-title">Safety Functions in Threat Generation</h2></div>
+  <ul class="bullet-list">
+    <li>A function asset that <em>mitigates</em> a hazard is a safety function (<a href="{{ '/app/hazard.html#barriers' | relative_url }}">Hazard tab</a>); the assets serving it — its devices, its data, the system that runs it — rank their threats like it</li>
+    <li>Flows linked to or delivering to them get the safety-signal threats while the flow's own safety function is unset, and keep the safety-signal measures whatever else their threat is about</li>
+    <li>The safety-signal threats cover every kind of safety function a flow can name — e-stop, safety gate, pressure relief, limit switch, fire &amp; gas, motor protection, custom</li>
+    <li>The threat dialog names the safety functions a threat can defeat</li>
+  </ul>
+</section>
+
+<section id="dismiss">
+  <div class="sec-head"><span class="sec-tag">09</span><h2 class="sec-title">Proposals That Do Not Fit</h2></div>
+  <ul class="bullet-list">
+    <li><em>Not applicable…</em> on a catalogue mitigation or verification of a generated threat, with a reason — it moves to a collapsed group, can be restored or its reason edited, and stays dismissed on regeneration</li>
+    <li>A measure the DFD already implements, or one selected on the threat's risk, cannot be dismissed — the tooltip says why (the setting, or the risk with status and ticket)</li>
+    <li>The risk dialog hides dismissed proposals; the audit trail has one line per dismissed, restored or re-reasoned measure; the report leaves a dismissed measure out of the threat's proposals</li>
+  </ul>
+</section>
+
 <section id="project-mitigations">
-  <div class="sec-head"><span class="sec-tag">07</span><h2 class="sec-title">Project Mitigations &amp; Closed Loop</h2></div>
+  <div class="sec-head"><span class="sec-tag">10</span><h2 class="sec-title">Project Mitigations &amp; Closed Loop</h2></div>
   <ul class="bullet-list">
     <li>Write your own mitigations once (M-C-nnn) — text, STRIDE category, optional attack vectors and the DFD properties they set — and use them on any threat or risk like a catalog entry</li>
     <li>Project mitigations are kept on regeneration, can be merged and are checked by the closed loop; free-text mitigations are no longer offered, existing ones can be converted</li>
@@ -100,7 +135,7 @@ description: "TARAflow generates STRIDE threats automatically from your DFD. Eve
 </section>
 
 <section id="controls">
-  <div class="sec-head"><span class="sec-tag">08</span><h2 class="sec-title">Controls by Attack Vector</h2></div>
+  <div class="sec-head"><span class="sec-tag">11</span><h2 class="sec-title">Controls by Attack Vector</h2></div>
   <ul class="bullet-list">
     <li>Attack-path risks get the catalog controls that fit the path's attack vector first (network / adjacent / local / physical), then vector-independent ones — a physical-access path is no longer offered rate limiting</li>
     <li>The project context gates the proposals: in-vehicle controls only in the Automotive domain, embedded-only controls only on an embedded platform; without a vector the proposals are as before</li>

@@ -33,25 +33,38 @@ description: "An optional safety-analysis tab, alongside the security workflow: 
   </ul>
 </section>
 
+<section id="barriers">
+  <div class="sec-head"><span class="sec-tag">03</span><h2 class="sec-title">Safety functions as barriers</h2></div>
+  <p style="color:var(--ink-dim);font-size:0.92rem;margin-bottom:16px;max-width:640px;">A cause <strong>contributes to</strong> a hazard; a safety function stands in its way. A function asset linked to a hazard with <strong>mitigates</strong> is a safety function — the barrier of the Bowtie.</p>
+  <ul class="bullet-list">
+    <li>Link it in the asset graph's edit mode (drop the function asset on the hazard) — green, with a bar end (⊣); the validator warns when one asset is cause and barrier of the same hazard</li>
+    <li>Its devices: a function asset can be <em>implemented by</em> a physical asset — light curtain, door switch, e-stop button</li>
+    <li>Safety impact: a safety function takes the worst harm of the hazards it mitigates; the asset table names the source and the hazards</li>
+    <li>Threat generation, EN 50742 and the report follow it — see <a href="{{ '/app/threats.html#safety-functions' | relative_url }}">Threats</a> and <a href="{{ '/app/compliance.html#en50742' | relative_url }}">Compliance</a></li>
+    <li>A component's asset can be the barrier of a machine hazard; a component update that removes it says so</li>
+  </ul>
+</section>
+
 <section>
-  <div class="sec-head"><span class="sec-tag">03</span><h2 class="sec-title">Review workflow</h2></div>
+  <div class="sec-head"><span class="sec-tag">04</span><h2 class="sec-title">Review workflow</h2></div>
   <ul class="bullet-list">
     <li>A master-detail review workspace, not a plain edit dialog: a sidebar lists every hazard with its review status and completeness, the detail pane holds the decision and the Bowtie</li>
     <li>Every hazard is first triaged on one question — <em>is this reachable by a cyberattack?</em> — answered as in scope, out of scope (with a required reason), or unknown</li>
     <li>Only in-scope hazards need a Bowtie modeled; out-of-scope hazards (protective measure purely mechanical or organisational) need no contributing asset, stay in the safety record but are excluded from threat derivation, never deleted</li>
-    <li>A findings panel below the hazard table; a click opens the hazard</li>
+    <li>A findings panel below the hazard table; a click opens the hazard. The phase status follows the current validation</li>
     <li>Commit-on-close: there is no separate Save button — closing the dialog (OK, Escape, or clicking outside) commits the draft</li>
   </ul>
 </section>
 
 <section>
-  <div class="sec-head"><span class="sec-tag">04</span><h2 class="sec-title">Import</h2></div>
+  <div class="sec-head"><span class="sec-tag">05</span><h2 class="sec-title">Import</h2></div>
   <ul class="bullet-list">
     <li>Bring in hazards from an existing safety analysis (CSV, Excel/ODS, or a TARAflow JSON export) via a profile-based importer with an interactive column-mapping dialog</li>
     <li>Affected-persons data is bridged into deduplicated human assets with structured, per-role severity — not collapsed into one flat rating</li>
     <li>Provenance from the source file (extra columns that don't map to a known field) is retained on the imported item</li>
     <li>EN ISO 12100 / EN ISO 13849-1 risk assessments import completely: severity on the five-level person-harm scale with a value-map editor, default affected persons for sheets without a person column, lifecycle phase, hazard zone, protective measures and their type, risk graph S/F/P, PLr, PL achieved and safety function</li>
     <li>The customer's rating stays traceable — probability, RPN and the source values are kept; a warning flags a severity that contradicts the risk graph; a missing severity is never turned into an injury</li>
+    <li>Hazards imported with a <em>Safety function</em> column offer barrier proposals — matched by SF-ID, ID or name, also "SF-01: name"; nothing is created before <em>Create n barriers</em></li>
     <li>The hazard category is suggested from free-text hazard types (German and English keywords); ambiguous values are left to the analyst</li>
     <li>Import profiles are stored in the project. A revised sheet is recognised, moved or renamed columns are followed, and the rows are reconciled — new, changed, unchanged, removed — after a preview, instead of being appended; changed and removed hazards are flagged until reviewed, and nothing the analyst edited is overwritten</li>
   </ul>
